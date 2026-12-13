@@ -156,6 +156,7 @@ export function Hero() {
     <section
       ref={root}
       className="hero"
+      data-glass-lock="css"
       aria-busy={busy}
       data-hero-phase={phase}
       data-hero-scene={current}

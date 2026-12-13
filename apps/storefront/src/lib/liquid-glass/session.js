@@ -26,59 +26,35 @@ const CARD = {
 
 const live = new Set();
 let snapshot = null;
-let capturing = null;
-let html2canvasPromise = null;
-let resizeTimer = 0;
 
-function loadHtml2Canvas() {
-  if (!html2canvasPromise) {
-    html2canvasPromise = import("html2canvas").then((mod) => mod.default);
+/** Uniform cream. WebGL is only allowed over #F4ECDD, so no page screenshot is taken. */
+function creamPlate() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 8;
+  canvas.height = 8;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#F4ECDD";
+    context.fillRect(0, 0, 8, 8);
   }
-  return html2canvasPromise;
-}
-
-function ignore(element) {
-  return (
-    element.classList?.contains("glass-host") ||
-    element.classList?.contains("glass-canvas") ||
-    element.classList?.contains("pack-canvas") ||
-    element.classList?.contains("story-fog-live") ||
-    element.tagName === "CANVAS" ||
-    element.tagName === "VIDEO"
-  );
+  return canvas;
 }
 
 export function lastSnapshotMs() {
   return snapshot?.ms ?? null;
 }
 
-export async function captureSharedSnapshot() {
-  if (capturing) return capturing;
-  capturing = (async () => {
-    const started = performance.now();
-    const html2canvas = await loadHtml2Canvas();
-    const canvas = await html2canvas(document.body, {
-      scale: 1,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: "#F4ECDD",
-      ignoreElements: ignore,
-    });
-    const ms = Math.round(performance.now() - started);
-    snapshot = { canvas, ms };
-    Container.pageSnapshot = canvas;
-    for (const entry of live) {
-      if (entry.glass.webglInitialized) entry.glass.refreshSnapshot();
-      else entry.glass.initWebGL();
-    }
-    console.info(`glass snapshot ${ms}ms`);
-    return ms;
-  })();
-  try {
-    return await capturing;
-  } finally {
-    capturing = null;
+export function captureSharedSnapshot() {
+  const started = performance.now();
+  const canvas = creamPlate();
+  const ms = Math.round(performance.now() - started);
+  snapshot = { canvas, ms };
+  Container.pageSnapshot = canvas;
+  for (const entry of live) {
+    if (entry.glass.webglInitialized) entry.glass.refreshSnapshot();
+    else entry.glass.initWebGL();
   }
+  return ms;
 }
 
 function controlsFor(kind) {
@@ -118,8 +94,8 @@ export function attach(host, { shape, kind }) {
     host.dataset.glassLive = "true";
     requestAnimationFrame(() => {
       if (glass.destroyed) return;
-      if (snapshot) glass.initWebGL();
-      else void captureSharedSnapshot();
+    if (snapshot) glass.initWebGL();
+    else captureSharedSnapshot();
     });
   };
 
@@ -149,25 +125,7 @@ export function attach(host, { shape, kind }) {
   };
 }
 
-function schedule() {
-  window.clearTimeout(resizeTimer);
-  resizeTimer = window.setTimeout(() => {
-    if (live.size === 0) return;
-    void captureSharedSnapshot();
-  }, 200);
-}
-
-if (typeof window !== "undefined") {
-  window.addEventListener("resize", schedule);
-  window.addEventListener("yatra-hero-settled", () => {
-    if (live.size === 0) return;
-    void captureSharedSnapshot();
-  });
-}
-
 export function retakeForRoute() {
-  snapshot = null;
-  Container.pageSnapshot = null;
   if (live.size === 0) return;
-  void captureSharedSnapshot();
+  captureSharedSnapshot();
 }

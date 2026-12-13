@@ -30,7 +30,7 @@ export function Header() {
   }, []);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-glass-lock="css">
       <div className="container">
         <div className="header-bar">
           <Link href="/" className="brand-lockup">

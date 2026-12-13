@@ -98,7 +98,7 @@ export default function HomePage() {
           <SectionHeading>PLACEHOLDER: no real reviews yet</SectionHeading>
         </div>
       </section>
-      <section className="section surface-dark">
+      <section className="section surface-dark" data-glass-lock="css">
         <div className="container">
           <SectionHeading>PLACEHOLDER: Ready when you are.</SectionHeading>
           <p>
