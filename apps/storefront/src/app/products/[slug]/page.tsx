@@ -6,6 +6,7 @@ import { BuyBox } from "@/components/shop/BuyBox";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/jsonld";
+import { PageTitle } from "@/components/motion/PageTitle";
 import { pageMetadata } from "@/lib/metadata";
 
 export function generateStaticParams() {
@@ -61,7 +62,7 @@ export default async function ProductPage({
           </div>
         </div>
         <div>
-          <h1>{product.title}</h1>
+          <PageTitle>{product.title}</PageTitle>
           <Placeholder>
             <p>PLACEHOLDER. {collection.line}</p>
             <p>PLACEHOLDER status: {collection.profileStatus}. Real blend to confirm.</p>

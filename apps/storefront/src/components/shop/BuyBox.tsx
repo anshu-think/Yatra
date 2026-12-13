@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Variant } from "@/content/catalogue";
+import { MagnetButton } from "@/components/motion/MagnetButton";
 import { Price } from "@/components/ui/Price";
 
 export function BuyBox({
@@ -66,9 +67,7 @@ export function BuyBox({
           onChange={(event) => setQuantity(Number(event.target.value))}
         />
       </label>
-      <button className="btn btn-primary" type="submit">
-        Add to cart
-      </button>
+      <MagnetButton className="btn btn-primary">Add to cart</MagnetButton>
       <p aria-live="polite">{message}</p>
     </form>
   );

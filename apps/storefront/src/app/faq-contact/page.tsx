@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { placeholderSeo } from "@/content/seo";
 import { ContactForm } from "@/components/shop/ContactForm";
 import { pageMetadata } from "@/lib/metadata";
@@ -21,7 +22,7 @@ export default function FaqPage() {
         {QUESTIONS.map(([title, body]) => (
           <details key={title} className="card" data-placeholder="true">
             <summary>
-              <h2>{title}</h2>
+              <SectionHeading>{title}</SectionHeading>
             </summary>
             <p>{body}</p>
           </details>

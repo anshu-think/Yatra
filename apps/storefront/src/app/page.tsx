@@ -3,6 +3,8 @@ import { collections } from "@/content/catalogue";
 import { seo, SITE_NAME } from "@/content/seo";
 import { Hero } from "@/components/hero/Hero";
 import { openingStill } from "@/components/hero/hero.config";
+import { MagnetButton } from "@/components/motion/MagnetButton";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { PackStage } from "@/components/pack/PackStage";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { Price } from "@/components/ui/Price";
@@ -26,7 +28,7 @@ export default function HomePage() {
       <section className="section" aria-labelledby="home-title">
         <div className="container">
           <h1 id="home-title" className="home-title">{SITE_NAME}</h1>
-          <h2 id="collections-heading">The four collections</h2>
+          <SectionHeading>The four collections</SectionHeading>
           <div className="grid" data-grid>
             {collections.map((collection) => (
               <article
@@ -50,7 +52,7 @@ export default function HomePage() {
       </section>
       <section className="section">
         <div className="container">
-          <h2>PLACEHOLDER: How it is made.</h2>
+          <SectionHeading>PLACEHOLDER: How it is made.</SectionHeading>
           <Placeholder>
             <p>PLACEHOLDER: process steps to confirm.</p>
           </Placeholder>
@@ -59,7 +61,7 @@ export default function HomePage() {
       <PackStage />
       <section className="section">
         <div className="container">
-          <h2>PLACEHOLDER: Ingredients.</h2>
+          <SectionHeading>PLACEHOLDER: Ingredients.</SectionHeading>
           <Placeholder>
             <p>PLACEHOLDER: ingredient photos to confirm.</p>
           </Placeholder>
@@ -72,7 +74,7 @@ export default function HomePage() {
       </section>
       <section className="section">
         <div className="container">
-          <h2>PLACEHOLDER: The journey.</h2>
+          <SectionHeading>PLACEHOLDER: The journey.</SectionHeading>
           <Placeholder>
             <p>PLACEHOLDER: story chapters to confirm.</p>
           </Placeholder>
@@ -83,16 +85,16 @@ export default function HomePage() {
       </section>
       <section className="section">
         <div className="container">
-          <h2>PLACEHOLDER: no real reviews yet</h2>
+          <SectionHeading>PLACEHOLDER: no real reviews yet</SectionHeading>
         </div>
       </section>
       <section className="section surface-dark">
         <div className="container">
-          <h2>PLACEHOLDER: Ready when you are.</h2>
+          <SectionHeading>PLACEHOLDER: Ready when you are.</SectionHeading>
           <p>
-            <Link className="btn btn-inverted" href="/products">
+            <MagnetButton className="btn btn-inverted" href="/products">
               Shop Yatra
-            </Link>
+            </MagnetButton>
           </p>
         </div>
       </section>
