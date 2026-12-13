@@ -1,5 +1,21 @@
 # Lighthouse mobile
 
+## After the QA round 3 fixes
+
+Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
+|---|---|---|---|---|---|---|
+| Home `/` | 94 | 100 | 100 | 69 | 3.0 s | 70 ms |
+| Products `/products` | 94 | 100 | 100 | 69 | 3.1 s | 50 ms |
+| Product `/products/ram-niwas` | 94 | 100 | 100 | 69 | 3.1 s | 50 ms |
+| Story `/story` | 94 | 100 | 100 | 69 | 3.1 s | 10 ms |
+| Ingredients `/ingredients` | 99 | 100 | 100 | 69 | 2.1 s | 10 ms |
+
+Home desktop (desktop preset): 100 / 100 / 100 / 69, LCP 0.7 s, TBT 0 ms.
+
+The SEO score is 69 because the test run sends `noindex` unless `NEXT_PUBLIC_ALLOW_INDEX=true`.
+
 ## After the QA round 2 fixes
 
 Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO. CSS glass is the default, and the page is not snapshotted.
