@@ -5,10 +5,10 @@ import { placeholderSeo } from "@/content/seo";
 
 const missing = placeholderSeo("Page not found");
 
+// Next already emits one noindex tag for this page. A robots export adds a second.
 export const metadata: Metadata = {
   title: missing.title,
   description: missing.description,
-  robots: { index: false, follow: true },
 };
 
 export default function NotFound() {
