@@ -3,7 +3,7 @@ import { Footer } from "@/components/ui/Footer";
 import { Header } from "@/components/ui/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd } from "@/lib/jsonld";
-import { allowIndex, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,9 +22,6 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
   },
-  robots: allowIndex()
-    ? { index: true, follow: true }
-    : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
