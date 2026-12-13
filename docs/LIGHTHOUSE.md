@@ -15,10 +15,6 @@ Against the motion pull request (88, 94, 95, 95), Home and `/products` each rose
 
 ## After Lenis, GSAP, Vanta fog, and React Bits
 
-Scores are performance / accessibility / best practices / SEO. Both runs used `next start` at http://localhost:8000, headless Chrome, and the mobile preset.
-
-## After Lenis, GSAP, Vanta fog, and React Bits
-
 | Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
 |---|---|---|---|---|---|---|
 | Home `/` | 88 | 100 | 100 | 69 | 3.0 s | 280 ms |
