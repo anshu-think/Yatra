@@ -55,7 +55,7 @@ export function Header() {
                 Cart <span aria-live="polite">{count}</span>
               </Link>
             </Glass>
-            <Glass shape="pill">
+            <Glass shape="pill" className="header-shop">
               <Link href="/products" className="btn btn-primary">
                 Shop Yatra
               </Link>
@@ -75,7 +75,12 @@ export function Header() {
         </div>
         {open ? (
           <nav id="mobile-nav" className="nav-panel" aria-label="Mobile">
-            <Link href="/products">Products</Link>
+            <Link href="/products" onClick={() => setOpen(false)}>
+              Shop Yatra
+            </Link>
+            <Link href="/products" onClick={() => setOpen(false)}>
+              Products
+            </Link>
             <p className="nav-label">Collections</p>
             {collections.map((item) => (
               <Link key={item.slug} href={`/collections/${item.slug}`}>

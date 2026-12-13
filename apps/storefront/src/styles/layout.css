@@ -157,6 +157,21 @@
   white-space: nowrap;
 }
 
+/* Shop Yatra stays one line from 414px up. Below that it lives in the menu. */
+@media (max-width: 400px) {
+  .header-shop {
+    display: none;
+  }
+
+  .site-header .header-bar {
+    gap: var(--space-1);
+  }
+
+  .header-tools {
+    gap: 0.25rem;
+  }
+}
+
 .nav-panel {
   display: flex;
   flex-direction: column;
@@ -519,6 +534,7 @@ details.card summary h2 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
 }
 
 .hero-dot {
@@ -579,13 +595,10 @@ details.card summary h2 {
     background: rgb(var(--secondary-rgb) / 0.15);
   }
 
-  .hero-start,
-  .hero-controls .glass-pill {
-    flex: 1;
-  }
-
+  .hero-controls .glass-pill,
   .hero-controls .glass-pill .hero-start {
-    width: 100%;
+    flex: 0 0 auto;
+    width: auto;
   }
 }
 
@@ -599,6 +612,10 @@ details.card summary h2 {
   max-width: 100%;
   background: rgba(244, 236, 221, 0.85);
   border-radius: 8px;
+}
+
+.glass-host.glass-pill {
+  border-radius: 999px;
 }
 
 .glass-card {
