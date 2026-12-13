@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import type { SeoEntry } from "@/content/seo";
-import { robotsFor, siteUrl } from "@/lib/site";
+import { publicPath, robotsFor, siteUrl } from "@/lib/site";
 
 const ogImage = "/brand/logo/yatra_mark_on_cream.png";
 
 export function pageMetadata(entry: SeoEntry, path: string): Metadata {
   const base = siteUrl();
-  const url = `${base}${path}`;
+  const url = `${base}${publicPath(path)}`;
   return {
     metadataBase: new URL(base),
     title: entry.title,

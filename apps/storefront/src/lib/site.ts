@@ -1,3 +1,11 @@
+/** Listing identity is /products. /shop only redirects and must not appear in canonicals. */
+export function publicPath(path: string) {
+  if (path === "/shop" || path.startsWith("/shop/") || path.startsWith("/shop?")) {
+    return "/products";
+  }
+  return path;
+}
+
 export function siteUrl() {
   const value = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8000";
   return value.replace(/\/$/, "");

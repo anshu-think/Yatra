@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { seo, productSeo, TAGLINE } from "@/content/seo";
+import { placeholderSeo, productSeo, seo, TAGLINE } from "@/content/seo";
+import { breadcrumbJsonLd, productJsonLd } from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/metadata";
+import { publicPath } from "@/lib/site";
 import { formatInr } from "@/lib/format-inr";
 import { innerRadius } from "@/lib/inner-radius";
 import { INDIA_SUBDIVISIONS } from "@/lib/india";
@@ -37,6 +40,28 @@ describe("approved SEO copy", () => {
 
   it("uses the approved tagline", () => {
     expect(TAGLINE).toBe("Begin your Yatra today");
+  });
+
+  it("keeps listing identity on /products", () => {
+    expect(publicPath("/shop")).toBe("/products");
+    expect(publicPath("/shop/ram-niwas")).toBe("/products");
+    const meta = pageMetadata(placeholderSeo("Products"), "/products");
+    expect(String(meta.alternates?.canonical)).toMatch(/\/products$/);
+    expect(String(meta.openGraph?.url)).toMatch(/\/products$/);
+    expect(String(meta.alternates?.canonical)).not.toContain("/shop");
+    const crumbs = breadcrumbJsonLd([{ name: "Products", path: "/products" }]);
+    const item = crumbs.itemListElement[0].item as string;
+    expect(item).toMatch(/\/products$/);
+    expect(item).not.toContain("/shop");
+    const offer = productJsonLd({
+      name: "PLACEHOLDER Ram Niwas",
+      description: "PLACEHOLDER",
+      slug: "ram-niwas",
+      price: 100,
+      availability: "InStock",
+    });
+    expect(offer.offers.url).toMatch(/\/products\/ram-niwas$/);
+    expect(offer.offers.url).not.toContain("/shop");
   });
 });
 
