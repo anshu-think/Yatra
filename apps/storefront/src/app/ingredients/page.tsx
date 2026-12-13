@@ -1,7 +1,9 @@
-import Link from "next/link";
 import { collections } from "@/content/catalogue";
 import { seo } from "@/content/seo";
 import { Placeholder } from "@/components/ui/Placeholder";
+import { MagnetButton } from "@/components/motion/MagnetButton";
+import { PageTitle } from "@/components/motion/PageTitle";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(seo.ingredients, "/ingredients");
@@ -11,7 +13,7 @@ export default function IngredientsPage() {
   return (
     <article className="section">
       <div className="container">
-        <h1>Ingredients</h1>
+        <PageTitle>Ingredients</PageTitle>
         <Placeholder>
           <p>
             PLACEHOLDER: the formulation is unknown. Notes below are the approved
@@ -21,16 +23,16 @@ export default function IngredientsPage() {
         <ul>
           {notes.map((note) => (
             <li key={note}>
-              <h2>{note}</h2>
+              <SectionHeading>{note}</SectionHeading>
               <p>PLACEHOLDER. Real description to confirm.</p>
             </li>
           ))}
         </ul>
         <p>Ingredient claims appear here only when documented (to confirm).</p>
         <p>
-          <Link className="btn btn-primary" href="/products">
+          <MagnetButton className="btn btn-primary" href="/products">
             Shop Yatra
-          </Link>
+          </MagnetButton>
         </p>
       </div>
     </article>

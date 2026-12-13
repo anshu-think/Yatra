@@ -1,16 +1,18 @@
-import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { Journey } from "@/components/journey/Journey";
+import { MagnetButton } from "@/components/motion/MagnetButton";
 import { Placeholder } from "@/components/ui/Placeholder";
+import { StoryAtmosphere } from "@/components/story/StoryAtmosphere";
 import { placeholderSeo } from "@/content/seo";
 import { pageMetadata } from "@/lib/metadata";
-import { Journey } from "@/components/journey/Journey";
 
 export const metadata = pageMetadata(placeholderSeo("Our story"), "/story");
 
 export default function StoryPage() {
   return (
-    <article className="section">
-      <div className="container">
+    <article className="section story-page">
+      <StoryAtmosphere />
+      <div className="container story-copy">
         <Logo variant="stacked" tone="on-cream" />
         <h1>Our story</h1>
         <Placeholder>
@@ -18,9 +20,9 @@ export default function StoryPage() {
         </Placeholder>
         <Journey />
         <p>
-          <Link className="btn btn-primary" href="/products">
+          <MagnetButton className="btn btn-primary" href="/products">
             Shop Yatra
-          </Link>
+          </MagnetButton>
         </p>
       </div>
     </article>

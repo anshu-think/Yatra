@@ -3,7 +3,12 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { readReduceMotion, MOTION_EVENT } from "@/lib/motion";
+
+gsap.registerPlugin(ScrollTrigger);
 import { canUseWebGL, detectPackTier, type PackMode } from "./detect";
 import { CAPTIONS, SECTION_SVH, getPackPose } from "./timeline";
 
@@ -64,18 +69,18 @@ export function PackStage() {
   const threeMode = near && (mode === "3d-full" || mode === "3d-lite" || allow3d);
   const lite = mode === "3d-lite" || (allow3d && mode !== "3d-full");
 
-  useEffect(() => {
+  useGSAP(() => {
     if (!threeMode) return;
-    const onScroll = () => {
-      const node = sectionRef.current;
-      if (!node) return;
-      const total = node.offsetHeight - window.innerHeight;
-      const scrolled = Math.min(Math.max(-node.getBoundingClientRect().top, 0), Math.max(total, 0));
-      setProgress(total <= 0 ? 0 : scrolled / total);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const node = sectionRef.current;
+    if (!node) return;
+    const trigger = ScrollTrigger.create({
+      trigger: node,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: true,
+      onUpdate: (self) => setProgress(self.progress),
+    });
+    return () => trigger.kill();
   }, [threeMode]);
 
   const pose = getPackPose(progress);
