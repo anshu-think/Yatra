@@ -113,10 +113,10 @@ export function Hero() {
     }
     if (following) {
       const next = sceneById(following);
-      if (next.still) {
-        const image = new Image();
-        image.src = next.still;
-      }
+      const image = new Image();
+      image.sizes = "100vw";
+      image.srcset = next.still.avif;
+      image.src = next.still.preloadSrc;
     }
     return () => {
       preload.forEach((node) => node.remove());
@@ -148,15 +148,15 @@ export function Hero() {
       data-hero-scene={current}
     >
       <div className="hero-frame">
-        <Plate sceneId={current} hidden={phase === "crossfade" && incoming !== null} />
-        {incoming ? <Plate sceneId={incoming} /> : null}
+        <Plate sceneId={current} priority={current === "opening"} />
+        {incoming ? <Plate sceneId={incoming} entering /> : null}
         {phase === "clip" && hasClip(scene) ? (
           <video
             className="hero-clip"
             muted
             playsInline
             autoPlay
-            poster={scene.still || undefined}
+            poster={scene.still.src}
             onError={() => beginCrossfade(nextScene(current) ?? current)}
           >
             {scene.clipWebm ? <source src={scene.clipWebm} type="video/webm" /> : null}
@@ -234,15 +234,36 @@ export function Hero() {
   );
 }
 
-function Plate({ sceneId, hidden = false }: { sceneId: SceneId; hidden?: boolean }) {
+function Plate({
+  sceneId,
+  priority = false,
+  entering = false,
+}: {
+  sceneId: SceneId;
+  priority?: boolean;
+  entering?: boolean;
+}) {
   const scene = sceneById(sceneId);
   return (
-    <div className="hero-plate" data-scene={sceneId} hidden={hidden} aria-hidden="true">
-      {scene.still ? (
-        <img src={scene.still} alt="" />
-      ) : (
-        <p className="hero-plate-label">{scene.plateLabel}</p>
-      )}
+    <div
+      className={entering ? "hero-plate is-entering" : "hero-plate"}
+      data-scene={sceneId}
+      aria-hidden={entering ? true : undefined}
+    >
+      <picture>
+        <source type="image/avif" srcSet={scene.still.avif} sizes="100vw" />
+        <source type="image/webp" srcSet={scene.still.webp} sizes="100vw" />
+        <img
+          src={scene.still.src}
+          alt={scene.still.alt}
+          width={scene.still.width}
+          height={scene.still.height}
+          sizes="100vw"
+          fetchPriority={priority ? "high" : "auto"}
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
     </div>
   );
 }

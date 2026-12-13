@@ -6,6 +6,32 @@ export const heroTiming = {
   stillWaitMs: 800,
 } as const;
 
+const STILL_WIDTHS = [640, 1080, 1600, 2720] as const;
+
+export type HeroStill = {
+  alt: string;
+  width: number;
+  height: number;
+  /** Mid-size WebP used as the img fallback and as the clip poster. */
+  src: string;
+  /** Mid-size AVIF used as the LCP preload href. */
+  preloadSrc: string;
+  avif: string;
+  webp: string;
+};
+
+function still(file: string, alt: string): HeroStill {
+  return {
+    alt,
+    width: 2720,
+    height: 1530,
+    src: `/hero/${file}-1600.webp`,
+    preloadSrc: `/hero/${file}-1600.avif`,
+    avif: STILL_WIDTHS.map((width) => `/hero/${file}-${width}.avif ${width}w`).join(", "),
+    webp: STILL_WIDTHS.map((width) => `/hero/${file}-${width}.webp ${width}w`).join(", "),
+  };
+}
+
 export type SceneId =
   | "opening"
   | "ram-niwas"
@@ -23,8 +49,8 @@ export type HeroScene = {
   notes: string;
   /** Start your Yatra destination. Canonical listing paths, not /shop. */
   href: string;
-  /** Optional media. Empty until Content Studio delivers files. */
-  still: string;
+  still: HeroStill;
+  /** Sniff clips S0–S4 are not supplied yet. Leave these empty. */
   clipMp4: string;
   clipWebm: string;
 };
@@ -38,7 +64,10 @@ export const HERO_SCENES: HeroScene[] = [
     chip: "PLACEHOLDER: Opening scene label to confirm",
     notes: "",
     href: "/products",
-    still: "",
+    still: still(
+      "p0",
+      "A woman in a blue saree holds a lit incense stick beside oil lamps and a brass murti."
+    ),
     clipMp4: "",
     clipWebm: "",
   },
@@ -50,7 +79,10 @@ export const HERO_SCENES: HeroScene[] = [
     chip: "Scene 1 of 4: Ram Niwas",
     notes: "PLACEHOLDER: Notes to confirm vs formulation",
     href: "/products#ram-niwas",
-    still: "",
+    still: still(
+      "h1",
+      "A woman in a blue saree holds a lit incense stick in a garden, with a small stone temple beyond."
+    ),
     clipMp4: "",
     clipWebm: "",
   },
@@ -62,7 +94,10 @@ export const HERO_SCENES: HeroScene[] = [
     chip: "Scene 2 of 4: Parvath Buti",
     notes: "PLACEHOLDER: Notes to confirm vs formulation",
     href: "/products#parvath-buti",
-    still: "",
+    still: still(
+      "h2",
+      "A woman in a blue saree holds a lit incense stick on a rocky slope, with snow peaks behind her."
+    ),
     clipMp4: "",
     clipWebm: "",
   },
@@ -74,7 +109,10 @@ export const HERO_SCENES: HeroScene[] = [
     chip: "Scene 3 of 4: Vrindavan Kunj",
     notes: "PLACEHOLDER: Notes to confirm vs formulation",
     href: "/products#vrindavan-kunj",
-    still: "",
+    still: still(
+      "h3",
+      "A woman in a blue saree holds a lit incense stick beside a river, under a fruiting tree."
+    ),
     clipMp4: "",
     clipWebm: "",
   },
@@ -86,13 +124,19 @@ export const HERO_SCENES: HeroScene[] = [
     chip: "Scene 4 of 4: Kashi Ghat",
     notes: "PLACEHOLDER: Notes to confirm vs formulation",
     href: "/products#kashi-ghat",
-    still: "",
+    still: still(
+      "h4",
+      "A woman in a blue saree holds a lit incense stick on stone steps beside a river and temples."
+    ),
     clipMp4: "",
     clipWebm: "",
   },
 ];
 
 export const EXPLORE_HREF = "/products";
+
+/** Opening still (P0). Preloaded from the server page because it is the LCP image. */
+export const openingStill = HERO_SCENES[0].still;
 
 export function sceneById(id: SceneId) {
   return HERO_SCENES.find((scene) => scene.id === id) ?? HERO_SCENES[0];

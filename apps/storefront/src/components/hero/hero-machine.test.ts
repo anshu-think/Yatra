@@ -26,4 +26,18 @@ describe("hero machine", () => {
     ]);
     expect(HERO_SCENES.every((scene) => !scene.href.includes("/shop"))).toBe(true);
   });
+
+  it("serves approved stills and leaves the sniff clips empty", () => {
+    expect(HERO_SCENES.map((scene) => scene.still.src)).toEqual([
+      "/hero/p0-1600.webp",
+      "/hero/h1-1600.webp",
+      "/hero/h2-1600.webp",
+      "/hero/h3-1600.webp",
+      "/hero/h4-1600.webp",
+    ]);
+    expect(HERO_SCENES.every((scene) => scene.clipMp4 === "" && scene.clipWebm === "")).toBe(true);
+    expect(HERO_SCENES.every((scene) => scene.still.alt.length > 0 && scene.still.alt.length <= 125)).toBe(
+      true
+    );
+  });
 });

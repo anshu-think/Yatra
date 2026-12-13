@@ -347,11 +347,32 @@ details.card summary h2 {
   opacity: 0;
 }
 
+.hero-plate picture,
 .hero-plate img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
+  object-position: 50% center;
+  display: block;
+}
+
+.hero-plate.is-entering {
+  animation: hero-fade-in 700ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-plate.is-entering {
+    animation: none;
+  }
+}
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .hero-plate-label,
@@ -371,7 +392,7 @@ details.card summary h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
+  object-position: 50% center;
 }
 
 .hero-chip,
