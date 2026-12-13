@@ -41,7 +41,7 @@ export function Glass({
   kind?: "button" | "card";
   shape?: "pill" | "rounded" | "card";
   /** Repeated lists stay on the CSS glass, even on a desktop WebGL page. */
-  level?: "css";
+  level?: "css" | "webgl";
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -53,8 +53,9 @@ export function Glass({
     if (!(label instanceof HTMLElement)) return;
     const fg = readRgb(getComputedStyle(label).color);
     const bg = readRgb(getComputedStyle(host).backgroundColor);
+    if (!fg || !bg) return;
     const worst = blend(bg, [0, 0, 0]);
-    if (!fg || !worst || contrast(fg, worst) >= 4.5) return;
+    if (contrast(fg, worst) >= 4.5) return;
     host.dataset.glassLevel = "solid";
   }, []);
 
