@@ -159,7 +159,7 @@
 
 /* Shop Yatra stays one line from 414px up. Below that it lives in the menu. */
 @media (max-width: 400px) {
-  .header-shop {
+  .header-tools .header-shop {
     display: none;
   }
 
