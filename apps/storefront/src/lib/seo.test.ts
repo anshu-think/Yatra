@@ -58,13 +58,19 @@ describe("approved SEO copy", () => {
       description: "PLACEHOLDER",
       slug: "ram-niwas",
       sku: "PLACEHOLDER-001",
-      imagePath: "/hero/h1-1600.webp",
+      imagePath: "/images/product/placeholder-pack.png",
       price: 100,
       availability: "InStock",
     });
     expect(offer.offers.url).toMatch(/\/products\/ram-niwas$/);
     expect(offer.offers.url).not.toContain("/shop");
-    expect(offer.image[0]).toMatch(/^https:\/\/.+\/hero\/h1-1600\.webp$/);
+    expect(offer.image[0]).toMatch(/\/images\/product\/placeholder-pack\.png$/);
+    expect(offer.offers).not.toHaveProperty("priceValidUntil");
+    expect(offer.offers).not.toHaveProperty("shippingDetails");
+    expect(offer.offers).not.toHaveProperty("hasMerchantReturnPolicy");
+    const rendered = pageMetadata(seo.collections["ram-niwas"], "/collections/ram-niwas");
+    expect(String(rendered.description)).not.toContain("[to confirm]");
+    expect(String(rendered.openGraph?.description)).not.toContain("[to confirm]");
     expect(offer.image[0]).not.toContain("localhost");
     expect(offer.sku).toBe("PLACEHOLDER-001");
     expect(offer.offers.priceCurrency).toBe("INR");

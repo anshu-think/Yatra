@@ -17,7 +17,9 @@ export default function CartPage() {
           </Link>
         </p>
         <p>
-          <Link href="/products">Shop Yatra</Link>
+          <Link className="btn btn-secondary" href="/products">
+            Shop Yatra
+          </Link>
         </p>
       </div>
     </section>

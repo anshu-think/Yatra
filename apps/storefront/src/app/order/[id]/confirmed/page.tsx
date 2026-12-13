@@ -3,7 +3,13 @@ import { placeholderSeo } from "@/content/seo";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata(placeholderSeo("Order confirmation"), "/order/confirmed");
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return pageMetadata(
+    { ...placeholderSeo("Order confirmation"), robots: "noindex-follow" },
+    `/order/${id}/confirmed`
+  );
+}
 
 export default async function ConfirmedPage({
   params,

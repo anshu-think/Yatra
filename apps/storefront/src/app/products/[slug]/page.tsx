@@ -49,14 +49,7 @@ export default async function ProductPage({
             description: `PLACEHOLDER. ${collection.line} Real blend to confirm.`,
             slug: product.slug,
             sku: product.variants[0]?.sku ?? "PLACEHOLDER",
-            imagePath:
-              collection.slug === "parvath-buti"
-                ? "/hero/h2-1600.webp"
-                : collection.slug === "vrindavan-kunj"
-                  ? "/hero/h3-1600.webp"
-                  : collection.slug === "kashi-ghat"
-                    ? "/hero/h4-1600.webp"
-                    : "/hero/h1-1600.webp",
+            imagePath: "/images/product/placeholder-pack.png",
             price,
             availability: "InStock",
           })}

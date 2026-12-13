@@ -55,7 +55,7 @@ export function PackStage() {
       ([entry]) => {
         if (entry?.isIntersecting) setNear(true);
       },
-      { rootMargin: "200% 0px" }
+      { rootMargin: "0px" }
     );
     observer.observe(node);
     return () => observer.disconnect();

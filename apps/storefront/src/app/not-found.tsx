@@ -1,15 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { placeholderSeo } from "@/content/seo";
 
 const missing = placeholderSeo("Page not found");
 
+export const metadata: Metadata = {
+  title: missing.title,
+  description: missing.description,
+  robots: { index: false, follow: true },
+};
+
 export default function NotFound() {
   return (
     <section className="section">
-      <title>{missing.title}</title>
-      <meta name="description" content={missing.description} />
-      <meta name="robots" content="noindex, follow" />
       <div className="container">
         <Logo variant="mark" tone="on-cream" />
         <h1>Page not found</h1>

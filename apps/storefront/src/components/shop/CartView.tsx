@@ -22,7 +22,7 @@ export function CartView() {
         setLines(body.lines ?? []);
         setNotice(body.notice ?? "");
       })
-      .catch(() => setNotice("The test shop backend is not running. Run npm run dev."));
+      .catch(() => setNotice("PLACEHOLDER: the shop cannot be reached right now."));
   }, []);
 
   const subtotal = lines.reduce((sum, line) => sum + line.priceInr * line.quantity, 0);
