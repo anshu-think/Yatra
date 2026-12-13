@@ -68,8 +68,9 @@ function radiusFor(host, shape) {
 }
 
 export function attach(host, { shape, kind }) {
-  if (host.dataset.glassLevel === "css") return () => {};
-  if (document.documentElement.dataset.glass !== "webgl") return () => {};
+  if (host.dataset.glassLevel !== "webgl") return () => {};
+  if (host.closest("[data-glass-lock='css']")) return () => {};
+  if (document.documentElement.dataset.glass === "solid") return () => {};
 
   let glass = null;
   let onScreen = false;

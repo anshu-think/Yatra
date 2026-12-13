@@ -218,48 +218,23 @@ class Container {
     }
   }
 
+  /* Patch: sample plain cream. WebGL is only legal over #F4ECDD, so there is no page screenshot. */
   capturePageSnapshot() {
-    console.log('Capturing page snapshot...')
-    html2canvas(document.body, {
-      scale: 1,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: null,
-      ignoreElements: function (element) {
-        // Ignore glass, and surfaces html2canvas cannot paint (pack WebGL, Vanta, video).
-        return (
-          element.classList.contains('glass-container') ||
-          element.classList.contains('glass-button') ||
-          element.classList.contains('glass-button-text') ||
-          element.classList.contains('glass-canvas') ||
-          element.classList.contains('glass-host') ||
-          element.classList.contains('pack-canvas') ||
-          element.classList.contains('story-fog-live') ||
-          element.tagName === 'CANVAS' ||
-          element.tagName === 'VIDEO'
-        )
-      }
+    const canvas = document.createElement('canvas')
+    canvas.width = 8
+    canvas.height = 8
+    const context = canvas.getContext('2d')
+    if (context) {
+      context.fillStyle = '#F4ECDD'
+      context.fillRect(0, 0, 8, 8)
+    }
+    Container.pageSnapshot = canvas
+    Container.isCapturing = false
+    const waitingContainers = Container.waitingForSnapshot.slice()
+    Container.waitingForSnapshot = []
+    waitingContainers.forEach(container => {
+      if (!container.webglInitialized) container.initWebGL()
     })
-      .then(snapshot => {
-        console.log('Page snapshot captured')
-        Container.pageSnapshot = snapshot
-        Container.isCapturing = false
-
-        // Initialize WebGL for all waiting containers
-        const waitingContainers = Container.waitingForSnapshot.slice()
-        Container.waitingForSnapshot = []
-
-        waitingContainers.forEach(container => {
-          if (!container.webglInitialized) {
-            container.initWebGL()
-          }
-        })
-      })
-      .catch(error => {
-        console.error('html2canvas error:', error)
-        Container.isCapturing = false
-        Container.waitingForSnapshot = []
-      })
   }
 
   initWebGL() {
