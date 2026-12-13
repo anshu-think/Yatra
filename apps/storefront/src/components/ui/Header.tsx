@@ -1,0 +1,90 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { collections } from "@/content/catalogue";
+import { TAGLINE } from "@/content/seo";
+import { Logo } from "@/components/ui/Logo";
+
+const LINKS = [
+  { href: "/ingredients", label: "Ingredients" },
+  { href: "/burning-and-safety", label: "Burning and safety" },
+  { href: "/story", label: "Our story" },
+  { href: "/faq-contact", label: "FAQ and Contact" },
+];
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const load = () => {
+      fetch("/api/cart")
+        .then((response) => response.json())
+        .then((body: { count?: number }) => setCount(body.count ?? 0))
+        .catch(() => setCount(0));
+    };
+    load();
+    window.addEventListener("yatra-cart", load);
+    return () => window.removeEventListener("yatra-cart", load);
+  }, []);
+
+  return (
+    <header className="site-header">
+      <div className="container">
+        <div className="header-bar">
+          <Link href="/" className="brand-lockup">
+            <Logo variant="horizontal" tone="on-cream" priority />
+            <p className="tagline">{TAGLINE}</p>
+          </Link>
+          <nav className="nav-desktop" aria-label="Primary">
+            <Link href="/products">Products</Link>
+            {collections.map((item) => (
+              <Link key={item.slug} href={`/collections/${item.slug}`}>
+                {item.name}
+              </Link>
+            ))}
+            {LINKS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="header-tools">
+            <Link href="/cart" className="icon-button btn-secondary">
+              Cart <span aria-live="polite">{count}</span>
+            </Link>
+            <Link href="/products" className="btn btn-primary">
+              Shop Yatra
+            </Link>
+            <button
+              className="menu-button btn-secondary"
+              type="button"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              onClick={() => setOpen((value) => !value)}
+            >
+              Menu
+            </button>
+          </div>
+        </div>
+        {open ? (
+          <nav id="mobile-nav" className="nav-panel" aria-label="Mobile">
+            <Link href="/products">Products</Link>
+            <p className="nav-label">Collections</p>
+            {collections.map((item) => (
+              <Link key={item.slug} href={`/collections/${item.slug}`}>
+                {item.name}
+              </Link>
+            ))}
+            {LINKS.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+      </div>
+    </header>
+  );
+}

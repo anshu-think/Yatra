@@ -1,0 +1,82 @@
+{
+  "currency": "INR",
+  "shipping": {
+    "name": "PLACEHOLDER Standard delivery",
+    "priceInr": 50,
+    "region": "India"
+  },
+  "collections": [
+    {
+      "slug": "ram-niwas",
+      "name": "Ram Niwas",
+      "profileStatus": "set",
+      "story": "Ram's dwelling. A walled Ramayan-style garden at rest after the journey home.",
+      "scene": "Ramayan-style garden.",
+      "notes": ["sandalwood", "temple flowers", "rose petals"],
+      "mood": "warm, steady, devotional",
+      "line": "Sandalwood, temple flowers, rose petals. Light it and sit a while.",
+      "product": {
+        "slug": "ram-niwas",
+        "title": "PLACEHOLDER Ram Niwas",
+        "variants": [
+          { "sku": "PLACEHOLDER-001", "title": "Pack of 20 (placeholder)", "priceInr": 100 },
+          { "sku": "PLACEHOLDER-002", "title": "Pack of 50 (placeholder)", "priceInr": 200 }
+        ]
+      }
+    },
+    {
+      "slug": "parvath-buti",
+      "name": "Parvath Buti",
+      "profileStatus": "set",
+      "story": "The herbs Parvati gathered in the high Himalayas. Cold air, warm spice.",
+      "scene": "Himalayas.",
+      "notes": ["agarwood (oud)", "clove", "cinnamon bark"],
+      "mood": "cool, grounded, still",
+      "line": "Oud, clove and cinnamon bark, for a quiet mountain evening at home.",
+      "product": {
+        "slug": "parvath-buti",
+        "title": "PLACEHOLDER Parvath Buti",
+        "variants": [
+          { "sku": "PLACEHOLDER-003", "title": "Pack of 20 (placeholder)", "priceInr": 200 },
+          { "sku": "PLACEHOLDER-004", "title": "Pack of 50 (placeholder)", "priceInr": 300 }
+        ]
+      }
+    },
+    {
+      "slug": "vrindavan-kunj",
+      "name": "Vrindavan Kunj",
+      "profileStatus": "proposed",
+      "story": "Krishna's grove by the Yamuna, where the journey slows down at dusk.",
+      "scene": "A flowering grove of kadamba trees on the Yamuna bank at dusk.",
+      "notes": ["rose petals", "cinnamon bark", "resin"],
+      "mood": "light, tender, joyful",
+      "line": "Rose petals and warm cinnamon, soft as an evening in the grove.",
+      "product": {
+        "slug": "vrindavan-kunj",
+        "title": "PLACEHOLDER Vrindavan Kunj",
+        "variants": [
+          { "sku": "PLACEHOLDER-005", "title": "Pack of 20 (placeholder)", "priceInr": 100 },
+          { "sku": "PLACEHOLDER-006", "title": "Pack of 50 (placeholder)", "priceInr": 200 }
+        ]
+      }
+    },
+    {
+      "slug": "kashi-ghat",
+      "name": "Kashi Ghat",
+      "profileStatus": "proposed",
+      "story": "The river steps of Kashi before sunrise, the oldest stop on the pilgrim's road.",
+      "scene": "The Kashi ghats at dawn, stone steps, river and lit diyas.",
+      "notes": ["sandalwood", "resin", "agarwood (oud)"],
+      "mood": "quiet, reflective, deep",
+      "line": "Sandalwood and resin, for the hour before the day begins.",
+      "product": {
+        "slug": "kashi-ghat",
+        "title": "PLACEHOLDER Kashi Ghat",
+        "variants": [
+          { "sku": "PLACEHOLDER-007", "title": "Pack of 20 (placeholder)", "priceInr": 200 },
+          { "sku": "PLACEHOLDER-008", "title": "Pack of 50 (placeholder)", "priceInr": 300 }
+        ]
+      }
+    }
+  ]
+}

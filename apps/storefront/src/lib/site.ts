@@ -1,0 +1,19 @@
+export function siteUrl() {
+  const value = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8000";
+  return value.replace(/\/$/, "");
+}
+
+/** Test runs stay out of the index until this flag is exactly "true". */
+export function allowIndex() {
+  return process.env.NEXT_PUBLIC_ALLOW_INDEX === "true";
+}
+
+export function robotsFor(entry: { robots?: "noindex-follow" }) {
+  if (entry.robots === "noindex-follow") {
+    return { index: false, follow: true };
+  }
+  if (!allowIndex()) {
+    return { index: false, follow: false };
+  }
+  return { index: true, follow: true };
+}
