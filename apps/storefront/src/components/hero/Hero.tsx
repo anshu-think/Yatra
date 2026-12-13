@@ -1,0 +1,248 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  EXPLORE_HREF,
+  HERO_SCENES,
+  heroTiming,
+  sceneById,
+  type SceneId,
+} from "./hero.config";
+import { hasClip, moveToward, nextScene, previousScene } from "./hero-machine";
+import { MOTION_EVENT, readReduceMotion } from "@/lib/motion";
+
+const DOTS = HERO_SCENES.filter((scene) => scene.collectionIndex !== null);
+
+export function Hero() {
+  const [current, setCurrent] = useState<SceneId>("opening");
+  const [incoming, setIncoming] = useState<SceneId | null>(null);
+  const [phase, setPhase] = useState<"still" | "clip" | "crossfade">("still");
+  const [reduce, setReduce] = useState(false);
+  const [announce, setAnnounce] = useState("");
+  const busy = phase !== "still";
+  const timers = useRef<number[]>([]);
+  const root = useRef<HTMLElement>(null);
+
+  const clearTimers = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
+  };
+
+  useEffect(() => {
+    const sync = () => setReduce(readReduceMotion());
+    sync();
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    media.addEventListener("change", sync);
+    window.addEventListener(MOTION_EVENT, sync);
+    return () => {
+      media.removeEventListener("change", sync);
+      window.removeEventListener(MOTION_EVENT, sync);
+      clearTimers();
+    };
+  }, []);
+
+  const finish = useCallback((next: SceneId) => {
+    setCurrent(next);
+    setIncoming(null);
+    setPhase("still");
+    const scene = sceneById(next);
+    if (scene.collectionIndex) {
+      setAnnounce(`Scene ${scene.collectionIndex} of 4: ${scene.name}`);
+    } else {
+      setAnnounce("Opening scene");
+    }
+  }, []);
+
+  const beginCrossfade = useCallback(
+    (next: SceneId) => {
+      const duration = reduce ? heroTiming.reducedCrossfadeMs : heroTiming.crossfadeMs;
+      setIncoming(next);
+      setPhase("crossfade");
+      if (duration === 0) {
+        finish(next);
+        return;
+      }
+      const id = window.setTimeout(() => finish(next), duration);
+      timers.current.push(id);
+    },
+    [finish, reduce]
+  );
+
+  const go = useCallback(
+    (direction: "forward" | "back", target?: SceneId) => {
+      if (busy) return;
+      const next = target ?? (direction === "forward" ? nextScene(current) : previousScene(current));
+      if (!next) return;
+      clearTimers();
+      const scene = sceneById(current);
+      if (direction === "back" || reduce) {
+        beginCrossfade(next);
+        return;
+      }
+      setPhase("clip");
+      const id = window.setTimeout(() => beginCrossfade(next), heroTiming.clipDurationMs);
+      timers.current.push(id);
+      if (!hasClip(scene)) return;
+    },
+    [beginCrossfade, busy, current, reduce]
+  );
+
+  useEffect(() => {
+    const scene = sceneById(current);
+    const following = nextScene(current);
+    const preload: HTMLElement[] = [];
+    if (scene.clipMp4 || scene.clipWebm) {
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.muted = true;
+      if (scene.clipWebm) {
+        const source = document.createElement("source");
+        source.src = scene.clipWebm;
+        source.type = "video/webm";
+        video.appendChild(source);
+      }
+      if (scene.clipMp4) {
+        const source = document.createElement("source");
+        source.src = scene.clipMp4;
+        source.type = "video/mp4";
+        video.appendChild(source);
+      }
+      video.load();
+      preload.push(video);
+    }
+    if (following) {
+      const next = sceneById(following);
+      if (next.still) {
+        const image = new Image();
+        image.src = next.still;
+      }
+    }
+    return () => {
+      preload.forEach((node) => node.remove());
+    };
+  }, [current]);
+
+  function onKey(event: React.KeyboardEvent) {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      go("forward");
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      go("back");
+    }
+  }
+
+  const scene = sceneById(current);
+  const shown = incoming ? sceneById(incoming) : scene;
+  const atEnd = current === "kashi-ghat";
+  const opening = current === "opening";
+
+  return (
+    <section
+      ref={root}
+      className="hero"
+      aria-busy={busy}
+      data-hero-phase={phase}
+      data-hero-scene={current}
+    >
+      <div className="hero-frame">
+        <Plate sceneId={current} hidden={phase === "crossfade" && incoming !== null} />
+        {incoming ? <Plate sceneId={incoming} /> : null}
+        {phase === "clip" && hasClip(scene) ? (
+          <video
+            className="hero-clip"
+            muted
+            playsInline
+            autoPlay
+            poster={scene.still || undefined}
+            onError={() => beginCrossfade(nextScene(current) ?? current)}
+          >
+            {scene.clipWebm ? <source src={scene.clipWebm} type="video/webm" /> : null}
+            {scene.clipMp4 ? <source src={scene.clipMp4} type="video/mp4" /> : null}
+          </video>
+        ) : null}
+        {phase === "clip" && !hasClip(scene) ? (
+          <p className="hero-clip-placeholder">PLACEHOLDER clip</p>
+        ) : null}
+        <p className="hero-chip">{shown.chip}</p>
+        {shown.notes ? <p className="hero-notes">{shown.notes}</p> : null}
+        <div
+          className="hero-controls"
+          data-hero-controls
+          onKeyDown={onKey}
+        >
+          {!opening ? (
+            <button
+              type="button"
+              className="hero-arrow"
+              aria-label={`Previous scene: ${previousScene(current) === "opening" ? "Opening" : sceneById(previousScene(current) as SceneId).name}`}
+              onClick={() => go("back")}
+            >
+              <span aria-hidden="true">&lt;</span>
+            </button>
+          ) : null}
+          <Link
+            className="hero-start"
+            href={scene.href}
+            aria-describedby="hero-start-hint"
+          >
+            Start your Yatra
+          </Link>
+          <span id="hero-start-hint" className="visually-hidden">
+            {opening
+              ? "Opens the shop"
+              : `Opens the shop at ${scene.name}`}
+          </span>
+          {atEnd ? (
+            <Link className="hero-explore" href={EXPLORE_HREF}>
+              Explore the collections
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="hero-arrow"
+              aria-label={`Next scene: ${sceneById(nextScene(current) as SceneId).name}`}
+              onClick={() => go("forward")}
+            >
+              <span aria-hidden="true">&gt;</span>
+            </button>
+          )}
+          <div className="hero-dots" role="group" aria-label="Choose a collection scene">
+            {DOTS.map((dot) => (
+              <button
+                key={dot.id}
+                type="button"
+                className="hero-dot"
+                aria-label={`${dot.name}, scene ${dot.collectionIndex} of 4`}
+                aria-current={current === dot.id ? "true" : undefined}
+                onClick={() => {
+                  const direction = moveToward(current, dot.id);
+                  if (!direction) return;
+                  go(direction, dot.id);
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="visually-hidden" aria-live="polite">
+        {announce}
+      </p>
+    </section>
+  );
+}
+
+function Plate({ sceneId, hidden = false }: { sceneId: SceneId; hidden?: boolean }) {
+  const scene = sceneById(sceneId);
+  return (
+    <div className="hero-plate" data-scene={sceneId} hidden={hidden} aria-hidden="true">
+      {scene.still ? (
+        <img src={scene.still} alt="" />
+      ) : (
+        <p className="hero-plate-label">{scene.plateLabel}</p>
+      )}
+    </div>
+  );
+}

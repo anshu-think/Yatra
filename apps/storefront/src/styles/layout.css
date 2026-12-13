@@ -269,11 +269,11 @@ details.card summary h2 {
 }
 
 .pack-pin {
-  height: 300svh;
+  height: 260vh;
 }
 
 .pack-pin[data-pack-mode="3d-full"] {
-  height: 400svh;
+  height: 300vh;
 }
 
 .pack-sticky {
@@ -320,6 +320,164 @@ details.card summary h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.hero {
+  position: relative;
+  min-height: 70svh;
+  background: var(--neutral);
+}
+
+.hero-frame {
+  position: relative;
+  min-height: 70svh;
+  overflow: hidden;
+}
+
+.hero-plate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  background: var(--neutral);
+  transition: opacity 700ms linear;
+}
+
+.hero-plate[hidden] {
+  opacity: 0;
+}
+
+.hero-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.hero-plate-label,
+.hero-clip-placeholder {
+  margin: 0;
+  padding-left: var(--space-4);
+  max-width: 16rem;
+  font-family: "Geist", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: var(--step-0);
+  color: var(--text-100);
+}
+
+.hero-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.hero-chip,
+.hero-notes {
+  position: absolute;
+  right: var(--space-4);
+  z-index: 2;
+  margin: 0;
+  max-width: 18rem;
+  background: var(--secondary);
+  color: var(--neutral);
+  font-family: "Geist", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: var(--step--1);
+  line-height: 1.5;
+  padding: var(--space-1) var(--space-2);
+}
+
+.hero-chip {
+  top: var(--space-4);
+}
+
+.hero-notes {
+  top: var(--space-10);
+}
+
+.hero-controls {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 36rem;
+}
+
+.hero-start,
+.hero-arrow,
+.hero-explore {
+  background: var(--secondary);
+  color: var(--neutral);
+  font-family: "Geist", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: var(--step-0);
+  min-height: var(--space-6);
+  min-width: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 999px;
+  border: 1px solid var(--neutral);
+  background: transparent;
+  padding: 0;
+}
+
+.hero-dot[aria-current="true"] {
+  background: var(--neutral);
+}
+
+.hero-controls :focus-visible {
+  outline: 2px solid var(--neutral);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--secondary);
+}
+
+.jump-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  background: var(--neutral);
+  padding-block: var(--space-2);
+}
+
+.jump-tabs a {
+  font-family: "Geist", system-ui, sans-serif;
+  font-weight: 500;
+}
+
+@media (max-width: 767px) {
+  .hero-controls {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: none;
+    padding: var(--space-2);
+    background: rgb(var(--secondary-rgb) / 0.15);
+  }
+
+  .hero-start {
+    flex: 1;
+  }
 }
 
 .hero-pending {

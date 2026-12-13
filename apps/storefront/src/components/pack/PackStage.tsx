@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { readReduceMotion, MOTION_EVENT } from "@/lib/motion";
 import { canUseWebGL, detectPackTier, type PackMode } from "./detect";
 import { CAPTIONS, SECTION_SVH, getPackPose } from "./timeline";
 
@@ -17,13 +18,14 @@ export function PackStage() {
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedNow = () => readReduceMotion();
     const connection = (navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
     }).connection;
     const apply = () => {
       setMode(
         detectPackTier({
-          reducedMotion: motion.matches,
+          reducedMotion: reducedNow(),
           webgl: canUseWebGL(),
           saveData: connection?.saveData,
           effectiveType: connection?.effectiveType,
@@ -36,9 +38,11 @@ export function PackStage() {
     };
     apply();
     motion.addEventListener("change", apply);
+    window.addEventListener(MOTION_EVENT, apply);
     window.addEventListener("resize", apply);
     return () => {
       motion.removeEventListener("change", apply);
+      window.removeEventListener(MOTION_EVENT, apply);
       window.removeEventListener("resize", apply);
     };
   }, []);
