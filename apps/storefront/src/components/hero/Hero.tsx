@@ -357,20 +357,17 @@ function Plate({
       data-scene={sceneId}
       aria-hidden={entering ? true : undefined}
     >
-      <picture>
-        <source type="image/avif" srcSet={scene.still.avif} sizes="100vw" />
-        <source type="image/webp" srcSet={scene.still.webp} sizes="100vw" />
-        <img
-          src={scene.still.src}
-          alt={scene.still.alt}
-          width={scene.still.width}
-          height={scene.still.height}
-          sizes="100vw"
-          fetchPriority={priority ? "high" : "auto"}
-          loading="eager"
-          decoding="async"
-        />
-      </picture>
+      <img
+        src={scene.still.preloadSrc}
+        srcSet={scene.still.avif}
+        alt={scene.still.alt}
+        width={scene.still.width}
+        height={scene.still.height}
+        sizes="100vw"
+        fetchPriority={priority ? "high" : "auto"}
+        loading="eager"
+        decoding="async"
+      />
     </div>
   );
 }

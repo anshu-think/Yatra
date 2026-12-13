@@ -36,9 +36,9 @@ export function pickClipFile(scene: HeroClip) {
   return webm ? set.webm : set.mp4;
 }
 
-/** Mobile posters stay at 960. Desktop keeps the 1600 still. */
+/** One format. Desktop uses the 1600 AVIF. Mobile uses the 640 AVIF. */
 export function posterSrc(still: HeroStill, wide: boolean) {
-  return wide ? still.src : still.src.replace("-1600.webp", "-960.webp");
+  return wide ? still.preloadSrc : still.preloadSrc.replace("-1600.avif", "-640.avif");
 }
 
 export function clipSources(scene: HeroClip) {
