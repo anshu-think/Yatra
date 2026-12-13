@@ -1,6 +1,5 @@
 import { placeholderSeo } from "@/content/seo";
 import { ContactForm } from "@/components/shop/ContactForm";
-import { Placeholder } from "@/components/ui/Placeholder";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(placeholderSeo("FAQ and Contact"), "/faq-contact");
@@ -20,12 +19,12 @@ export default function FaqPage() {
       <div className="container">
         <h1>FAQ and Contact</h1>
         {QUESTIONS.map(([title, body]) => (
-          <section key={title}>
-            <h2>{title}</h2>
-            <Placeholder>
-              <p>{body}</p>
-            </Placeholder>
-          </section>
+          <details key={title} className="card" data-placeholder="true">
+            <summary>
+              <h2>{title}</h2>
+            </summary>
+            <p>{body}</p>
+          </details>
         ))}
         <ContactForm />
       </div>

@@ -17,7 +17,7 @@ export default function BurningPage() {
     <article className="section">
       <div className="container">
         <h1>Burning and safety</h1>
-        <p>Burn in a ventilated room.</p>
+        <h2>Burn in a ventilated room.</h2>
         <ul>
           {ITEMS.map((item) => (
             <li key={item}>
