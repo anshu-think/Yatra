@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <rect width="1200" height="800" fill="#F4ECDD"/>
+  <g transform="translate(430 250)">
+    <rect x="0" y="40" width="340" height="220" rx="12" fill="#F4ECDD" stroke="#2B1D14" stroke-width="6"/>
+    <rect x="16" y="0" width="308" height="70" rx="8" fill="#F4ECDD" stroke="#2B1D14" stroke-width="6"/>
+    <rect x="40" y="120" width="80" height="4" fill="#9A4F12"/>
+    <text x="40" y="160" fill="#2B1D14" font-family="Georgia, serif" font-size="42">Yatra</text>
+    <text x="40" y="200" fill="#2B1D14" font-family="sans-serif" font-size="18">PLACEHOLDER ARTWORK</text>
+  </g>
+</svg>

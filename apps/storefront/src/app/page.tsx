@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { collections } from "@/content/catalogue";
 import { seo, TAGLINE } from "@/content/seo";
+import { PackStage } from "@/components/pack/PackStage";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { Price } from "@/components/ui/Price";
 import { pageMetadata } from "@/lib/metadata";
@@ -27,22 +28,7 @@ export default function HomePage() {
           </p>
         </div>
       </section>
-      <section className="section" id="pack" aria-label="Pack">
-        <div className="container">
-          <h2>PLACEHOLDER: A pack made to be opened.</h2>
-          <Placeholder>
-            <p>
-              PLACEHOLDER: the scroll-open pack sits in this second section, under
-              the hero. Real pack artwork is to confirm.
-            </p>
-          </Placeholder>
-          <p>
-            <Link className="btn btn-primary" href="/products">
-              Shop Yatra
-            </Link>
-          </p>
-        </div>
-      </section>
+      <PackStage />
       <section className="section">
         <div className="container">
           <h2>PLACEHOLDER: what Yatra is.</h2>
