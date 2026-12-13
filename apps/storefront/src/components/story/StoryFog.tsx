@@ -55,6 +55,7 @@ export function StoryFog() {
     return () => {
       observer.disconnect();
       stop();
+      node.querySelectorAll("canvas").forEach((canvas) => canvas.remove());
     };
   }, []);
 

@@ -25,7 +25,7 @@ export function PageTitle({ children }: { children: string }) {
     <h1>
       <span className="visually-hidden">{children}</span>
       <span aria-hidden="true">
-        <SplitText text={children} tag="span" splitType="chars" trigger="load" />
+        <SplitText text={children} tag="span" splitType="lines" trigger="load" />
       </span>
     </h1>
   );

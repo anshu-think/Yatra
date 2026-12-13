@@ -45,15 +45,42 @@ export function SmoothScroll() {
   }, []);
 
   useEffect(() => {
-    const hash = window.location.hash.slice(1);
-    const target = hash ? document.getElementById(decodeURIComponent(hash)) : null;
-    if (target && lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -80 });
-    } else if (seen.current && lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    }
+    let frames = 0;
+    let observer: ResizeObserver | undefined;
+
+    const align = () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) {
+        if (seen.current) lenisRef.current?.scrollTo(0, { immediate: true });
+        ScrollTrigger.refresh();
+        return true;
+      }
+      const target = document.getElementById(decodeURIComponent(hash));
+      if (!target) return false;
+      const top = window.scrollY + target.getBoundingClientRect().top - 16;
+      if (lenisRef.current) lenisRef.current.scrollTo(Math.max(0, top), { force: true });
+      else window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+      ScrollTrigger.refresh();
+      return Math.abs(target.getBoundingClientRect().top - 16) < 8;
+    };
+
+    const tick = () => {
+      const done = align();
+      frames += 1;
+      if (!done && frames < 12) requestAnimationFrame(tick);
+    };
+
     seen.current = true;
-    ScrollTrigger.refresh();
+    tick();
+    if (window.location.hash) {
+      observer = new ResizeObserver(() => align());
+      observer.observe(document.documentElement);
+    }
+    const stop = window.setTimeout(() => observer?.disconnect(), 2500);
+    return () => {
+      observer?.disconnect();
+      window.clearTimeout(stop);
+    };
   }, [pathname]);
 
   return null;
