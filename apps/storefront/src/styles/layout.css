@@ -452,15 +452,28 @@ details.card summary h2 {
 }
 
 .hero-dot {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.hero-dot::before {
+  content: "";
   width: var(--space-2);
   height: var(--space-2);
+  box-sizing: border-box;
   border-radius: 999px;
   border: 1px solid var(--neutral);
   background: transparent;
-  padding: 0;
 }
 
-.hero-dot[aria-current="true"] {
+.hero-dot[aria-current="true"]::before {
   background: var(--neutral);
 }
 
