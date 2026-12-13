@@ -10,6 +10,30 @@ import "lenis/dist/lenis.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Sticky header and sticky jump tabs sit over the target. The heading has to clear both. */
+function stickyCover() {
+  let cover = 0;
+  for (const selector of [".site-header", ".jump-tabs"]) {
+    const el = document.querySelector(selector);
+    if (!(el instanceof HTMLElement)) continue;
+    const position = getComputedStyle(el).position;
+    if (position === "sticky" || position === "fixed") cover += el.getBoundingClientRect().height;
+  }
+  return cover + 8;
+}
+
+function hashMarker(target: HTMLElement) {
+  const heading = target.querySelector("h1, h2, h3");
+  return heading instanceof HTMLElement ? heading : target;
+}
+
+function placeHashTarget(target: HTMLElement, lenis: Lenis | null) {
+  const top = Math.max(0, window.scrollY + hashMarker(target).getBoundingClientRect().top - stickyCover());
+  if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({ top, behavior: "auto" });
+  return true;
+}
+
 export function SmoothScroll() {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
@@ -20,7 +44,7 @@ export function SmoothScroll() {
       readReduceMotion() || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced()) return;
 
-    const lenis = new Lenis({ anchors: true, autoRaf: false });
+    const lenis = new Lenis({ anchors: false, autoRaf: false });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => {
@@ -45,6 +69,27 @@ export function SmoothScroll() {
   }, []);
 
   useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+      if (!url.hash) return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      const run = () => placeHashTarget(target, lenisRef.current);
+      run();
+      requestAnimationFrame(run);
+      history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  useEffect(() => {
     let frames = 0;
     let observer: ResizeObserver | undefined;
 
@@ -57,11 +102,10 @@ export function SmoothScroll() {
       }
       const target = document.getElementById(decodeURIComponent(hash));
       if (!target) return false;
-      const top = window.scrollY + target.getBoundingClientRect().top - 16;
-      if (lenisRef.current) lenisRef.current.scrollTo(Math.max(0, top), { force: true });
-      else window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+      const cover = stickyCover();
+      const landed = placeHashTarget(target, lenisRef.current);
       ScrollTrigger.refresh();
-      return Math.abs(target.getBoundingClientRect().top - 16) < 8;
+      return landed && Math.abs(hashMarker(target).getBoundingClientRect().top - cover) < 8;
     };
 
     const tick = () => {
