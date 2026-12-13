@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { collections } from "@/content/catalogue";
+import { Glass } from "@/components/glass/Glass";
 import { Logo } from "@/components/ui/Logo";
 
 const LINKS = [
@@ -49,21 +50,27 @@ export function Header() {
             ))}
           </nav>
           <div className="header-tools">
-            <Link href="/cart" className="icon-button btn-secondary">
-              Cart <span aria-live="polite">{count}</span>
-            </Link>
-            <Link href="/products" className="btn btn-primary">
-              Shop Yatra
-            </Link>
-            <button
-              className="menu-button btn-secondary"
-              type="button"
-              aria-expanded={open}
-              aria-controls="mobile-nav"
-              onClick={() => setOpen((value) => !value)}
-            >
-              Menu
-            </button>
+            <Glass shape="rounded">
+              <Link href="/cart" className="icon-button btn-secondary">
+                Cart <span aria-live="polite">{count}</span>
+              </Link>
+            </Glass>
+            <Glass shape="pill">
+              <Link href="/products" className="btn btn-primary">
+                Shop Yatra
+              </Link>
+            </Glass>
+            <Glass shape="rounded">
+              <button
+                className="menu-button btn-secondary"
+                type="button"
+                aria-expanded={open}
+                aria-controls="mobile-nav"
+                onClick={() => setOpen((value) => !value)}
+              >
+                Menu
+              </button>
+            </Glass>
           </div>
         </div>
         {open ? (

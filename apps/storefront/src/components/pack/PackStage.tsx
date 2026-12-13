@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Glass } from "@/components/glass/Glass";
 import { readReduceMotion, MOTION_EVENT } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -117,24 +118,30 @@ export function PackStage() {
             ))}
           </ul>
           {!threeMode ? (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              aria-pressed={openPoster}
-              onClick={() => setOpenPoster((value) => !value)}
-            >
-              {openPoster ? "Show closed pack" : "Show open pack"}
-            </button>
+            <Glass shape="rounded">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                aria-pressed={openPoster}
+                onClick={() => setOpenPoster((value) => !value)}
+              >
+                {openPoster ? "Show closed pack" : "Show open pack"}
+              </button>
+            </Glass>
           ) : null}
           {mode === "static-slow-network" && !allow3d ? (
-            <button type="button" className="btn btn-secondary" onClick={() => setAllow3d(true)}>
-              View in 3D
-            </button>
+            <Glass shape="rounded">
+              <button type="button" className="btn btn-secondary" onClick={() => setAllow3d(true)}>
+                View in 3D
+              </button>
+            </Glass>
           ) : null}
           <p>
-            <Link className="btn btn-primary" href="/products">
-              Shop Yatra
-            </Link>
+            <Glass shape="pill">
+              <Link className="btn btn-primary" href="/products">
+                Shop Yatra
+              </Link>
+            </Glass>
           </p>
         </div>
       </div>

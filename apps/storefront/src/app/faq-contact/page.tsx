@@ -1,3 +1,4 @@
+import { Glass } from "@/components/glass/Glass";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { placeholderSeo } from "@/content/seo";
 import { ContactForm } from "@/components/shop/ContactForm";
@@ -20,12 +21,14 @@ export default function FaqPage() {
       <div className="container">
         <h1>FAQ and Contact</h1>
         {QUESTIONS.map(([title, body]) => (
-          <details key={title} className="card" data-placeholder="true">
+          <Glass key={title} kind="card" shape="card" level="css">
+          <details className="card" data-placeholder="true">
             <summary>
               <SectionHeading>{title}</SectionHeading>
             </summary>
             <p>{body}</p>
           </details>
+          </Glass>
         ))}
         <ContactForm />
       </div>

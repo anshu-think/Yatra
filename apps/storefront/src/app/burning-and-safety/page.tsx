@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glass } from "@/components/glass/Glass";
 import { placeholderSeo } from "@/content/seo";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { pageMetadata } from "@/lib/metadata";
@@ -28,9 +29,11 @@ export default function BurningPage() {
           ))}
         </ul>
         <p>
-          <Link className="btn btn-primary" href="/products">
-            Shop Yatra
-          </Link>
+          <Glass shape="pill">
+            <Link className="btn btn-primary" href="/products">
+              Shop Yatra
+            </Link>
+          </Glass>
         </p>
       </div>
     </article>

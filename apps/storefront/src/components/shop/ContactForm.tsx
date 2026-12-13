@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Glass } from "@/components/glass/Glass";
 
 export function ContactForm() {
   const [done, setDone] = useState(false);
@@ -40,9 +41,11 @@ export function ContactForm() {
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       {error ? <p className="field-error">{error}</p> : null}
       {done ? <p>PLACEHOLDER: nothing was sent.</p> : null}
-      <button className="btn btn-primary" type="submit">
-        Send
-      </button>
+      <Glass shape="pill">
+        <button className="btn btn-primary" type="submit">
+          Send
+        </button>
+      </Glass>
     </form>
   );
 }

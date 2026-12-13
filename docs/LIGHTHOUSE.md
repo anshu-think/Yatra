@@ -1,5 +1,20 @@
 # Lighthouse mobile
 
+## After liquid glass (PR #10)
+
+Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Home `/` | 89 | 100 | 100 | 69 |
+| Products `/products` | 95 | 100 | 100 | 69 |
+| Product `/products/ram-niwas` | 93 | 100 | 100 | 69 |
+| Story `/story` | 95 | 100 | 100 | 69 |
+
+Against the motion pull request (88, 94, 95, 95), Home and `/products` each rose by 1, Story stayed 95, and the product page fell by 2. Mobile uses the CSS glass level, not WebGL.
+
+## After Lenis, GSAP, Vanta fog, and React Bits
+
 Scores are performance / accessibility / best practices / SEO. Both runs used `next start` at http://localhost:8000, headless Chrome, and the mobile preset.
 
 ## After Lenis, GSAP, Vanta fog, and React Bits

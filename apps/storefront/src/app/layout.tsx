@@ -3,6 +3,7 @@ import { Footer } from "@/components/ui/Footer";
 import { Header } from "@/components/ui/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd } from "@/lib/jsonld";
+import { GlassMode } from "@/components/glass/GlassMode";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="banner" role="note">
           TEST RUN: placeholder content. No real products, no real payments.
         </div>
+        <GlassMode />
         <SmoothScroll />
         <Header />
         <main id="main">{children}</main>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glass } from "@/components/glass/Glass";
 import { seo } from "@/content/seo";
 import { pageMetadata } from "@/lib/metadata";
 import { CartView } from "@/components/shop/CartView";
@@ -12,9 +13,11 @@ export default function CartPage() {
         <h1>Your cart</h1>
         <CartView />
         <p>
-          <Link className="btn btn-primary" href="/checkout">
-            Checkout
-          </Link>
+          <Glass shape="pill">
+            <Link className="btn btn-primary" href="/checkout">
+              Checkout
+            </Link>
+          </Glass>
         </p>
         <p>
           <Link className="btn btn-secondary" href="/products">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glass } from "@/components/glass/Glass";
 import { notFound } from "next/navigation";
 import { collectionBySlug, collections } from "@/content/catalogue";
 import { seo } from "@/content/seo";
@@ -55,9 +56,11 @@ export default async function CollectionPage({
           <Price amount={collection.product.variants[0].priceInr} />
         </p>
         <p>
-          <Link className="btn btn-primary" href={`/products/${collection.product.slug}`}>
-            Shop Yatra
-          </Link>
+          <Glass shape="pill">
+            <Link className="btn btn-primary" href={`/products/${collection.product.slug}`}>
+              Shop Yatra
+            </Link>
+          </Glass>
         </p>
       </div>
     </article>

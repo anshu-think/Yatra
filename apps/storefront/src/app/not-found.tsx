@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { Glass } from "@/components/glass/Glass";
 import { placeholderSeo } from "@/content/seo";
 
 const missing = placeholderSeo("Page not found");
@@ -19,9 +20,11 @@ export default function NotFound() {
         <h1>Page not found</h1>
         <p>PLACEHOLDER: this address is not on the test site.</p>
         <p>
-          <Link className="btn btn-primary" href="/products">
-            Shop Yatra
-          </Link>
+          <Glass shape="pill">
+            <Link className="btn btn-primary" href="/products">
+              Shop Yatra
+            </Link>
+          </Glass>
         </p>
       </div>
     </section>

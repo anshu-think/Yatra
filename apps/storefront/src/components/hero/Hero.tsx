@@ -10,6 +10,7 @@ import {
   type SceneId,
 } from "./hero.config";
 import { hasClip, moveToward, nextScene, previousScene } from "./hero-machine";
+import { Glass } from "@/components/glass/Glass";
 import { MOTION_EVENT, readReduceMotion } from "@/lib/motion";
 
 const DOTS = HERO_SCENES.filter((scene) => scene.collectionIndex !== null);
@@ -54,6 +55,7 @@ export function Hero() {
     } else {
       setAnnounce("Opening scene");
     }
+    window.dispatchEvent(new Event("yatra-hero-settled"));
   }, []);
 
   const beginCrossfade = useCallback(
@@ -185,50 +187,58 @@ export function Hero() {
           onKeyDown={onKey}
         >
           {!opening ? (
-            <button
-              type="button"
-              className="hero-arrow"
-              aria-label={`Previous scene: ${previousScene(current) === "opening" ? "Opening" : sceneById(previousScene(current) as SceneId).name}`}
-              onClick={() => go("back")}
-            >
-              <span aria-hidden="true">&lt;</span>
-            </button>
+            <Glass shape="rounded">
+              <button
+                type="button"
+                className="hero-arrow"
+                aria-label={`Previous scene: ${previousScene(current) === "opening" ? "Opening" : sceneById(previousScene(current) as SceneId).name}`}
+                onClick={() => go("back")}
+              >
+                <span aria-hidden="true">&lt;</span>
+              </button>
+            </Glass>
           ) : null}
-          <Link
-            className="hero-start"
-            href={scene.href}
-            aria-describedby="hero-start-hint"
-          >
-            Start your Yatra
-          </Link>
+          <Glass shape="pill">
+            <Link
+              className="hero-start"
+              href={scene.href}
+              aria-describedby="hero-start-hint"
+            >
+              Start your Yatra
+            </Link>
+          </Glass>
           <span id="hero-start-hint" className="visually-hidden">
             {opening
               ? "Opens the shop"
               : `Opens the shop at ${scene.name}`}
           </span>
           {atEnd ? (
-            <Link
-              ref={forwardControl as React.Ref<HTMLAnchorElement>}
-              className="hero-explore"
-              href={EXPLORE_HREF}
-            >
-              Explore the collections
-            </Link>
+            <Glass shape="pill">
+              <Link
+                ref={forwardControl as React.Ref<HTMLAnchorElement>}
+                className="hero-explore"
+                href={EXPLORE_HREF}
+              >
+                Explore the collections
+              </Link>
+            </Glass>
           ) : (
-            <button
-              ref={forwardControl as React.Ref<HTMLButtonElement>}
-              type="button"
-              className="hero-arrow"
-              aria-label={`Next scene: ${sceneById(nextScene(current) as SceneId).name}`}
-              onClick={() => go("forward")}
-            >
-              <span aria-hidden="true">&gt;</span>
-            </button>
+            <Glass shape="rounded">
+              <button
+                ref={forwardControl as React.Ref<HTMLButtonElement>}
+                type="button"
+                className="hero-arrow"
+                aria-label={`Next scene: ${sceneById(nextScene(current) as SceneId).name}`}
+                onClick={() => go("forward")}
+              >
+                <span aria-hidden="true">&gt;</span>
+              </button>
+            </Glass>
           )}
           <div className="hero-dots" role="group" aria-label="Choose a collection scene">
             {DOTS.map((dot) => (
+              <Glass key={dot.id} shape="rounded">
               <button
-                key={dot.id}
                 type="button"
                 className="hero-dot"
                 aria-label={`${dot.name}, scene ${dot.collectionIndex} of 4`}
@@ -239,6 +249,7 @@ export function Hero() {
                   go(direction, dot.id);
                 }}
               />
+              </Glass>
             ))}
           </div>
         </div>
