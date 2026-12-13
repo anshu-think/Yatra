@@ -28,7 +28,7 @@ export function BuyBox({
       setMessage(body.error || "Error: the test shop could not add this item.");
       return;
     }
-    setMessage("Added to bag");
+    setMessage("Added to cart");
     window.dispatchEvent(new Event("yatra-cart"));
   }
 

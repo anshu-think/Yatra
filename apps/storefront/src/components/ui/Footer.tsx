@@ -2,6 +2,7 @@ import Link from "next/link";
 import { collections } from "@/content/catalogue";
 import { TAGLINE } from "@/content/seo";
 import { Logo } from "@/components/ui/Logo";
+import { MotionToggle } from "@/components/ui/MotionToggle";
 
 export function Footer() {
   return (
@@ -11,6 +12,7 @@ export function Footer() {
           <Logo variant="stacked" tone="reversed" />
           <p className="tagline footer-tagline">{TAGLINE}</p>
           <p>TEST RUN. Placeholder products and policies. No real payments.</p>
+          <MotionToggle />
         </div>
         <nav className="span-4 span-desktop-4" aria-label="Footer">
           <p className="nav-label">Collections</p>

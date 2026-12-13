@@ -13,8 +13,6 @@
     "dev": "node scripts/dev.mjs",
     "verify": "node scripts/verify.mjs",
     "e2e": "npm run e2e --prefix apps/storefront",
-    "screens": "node scripts/screens.mjs",
-    "fonts": "python3 scripts/fonts-build.py",
-    "posters": "node scripts/render-posters.mjs"
+    "fonts": "python3 scripts/fonts-build.py"
   }
 }

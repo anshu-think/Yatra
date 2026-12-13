@@ -30,7 +30,7 @@ export async function GET() {
     lines,
     count,
     source: "local-placeholder",
-    notice: "The test shop backend is not running. Run npm run dev.",
+    notice: "PLACEHOLDER: the shop cannot be reached right now.",
   });
 }
 

@@ -415,7 +415,7 @@ Steps and fields: see page 5. Behaviour:
 - The FAQ and Contact form (name, email, message, plus a hidden honeypot field) posts to `/api/contact`, a stub that validates the input, **sends nothing and stores nothing** (it may log "contact form submitted (not sent)" to the server console without the message body), and returns success. The UI shows "PLACEHOLDER: this form does not send anything." Field limits: name 100, email 254, message 2000 characters. Rate limiting is not needed in test mode.
 
 ### 8.7 Empty, error and loading states
-Every data page has loading (skeleton using neutral/secondary at low opacity), error ("Something went wrong. Try again." with retry), and empty states. If the backend is unreachable, the storefront shows a clear message ("The test shop backend is not running. Run npm run dev.") instead of a blank page.
+Every data page has loading (skeleton using neutral/secondary at low opacity), error ("Something went wrong. Try again." with retry), and empty states. If the backend is unreachable, the storefront shows a clear message ("PLACEHOLDER: the shop cannot be reached right now.") instead of a blank page.
 
 ---
 

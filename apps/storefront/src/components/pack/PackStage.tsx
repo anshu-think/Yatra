@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { readReduceMotion, MOTION_EVENT } from "@/lib/motion";
 import { canUseWebGL, detectPackTier, type PackMode } from "./detect";
 import { CAPTIONS, SECTION_SVH, getPackPose } from "./timeline";
 
@@ -14,16 +15,18 @@ export function PackStage() {
   const [progress, setProgress] = useState(0);
   const [openPoster, setOpenPoster] = useState(false);
   const [allow3d, setAllow3d] = useState(false);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reducedNow = () => readReduceMotion();
     const connection = (navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
     }).connection;
     const apply = () => {
       setMode(
         detectPackTier({
-          reducedMotion: motion.matches,
+          reducedMotion: reducedNow(),
           webgl: canUseWebGL(),
           saveData: connection?.saveData,
           effectiveType: connection?.effectiveType,
@@ -36,14 +39,29 @@ export function PackStage() {
     };
     apply();
     motion.addEventListener("change", apply);
+    window.addEventListener(MOTION_EVENT, apply);
     window.addEventListener("resize", apply);
     return () => {
       motion.removeEventListener("change", apply);
+      window.removeEventListener(MOTION_EVENT, apply);
       window.removeEventListener("resize", apply);
     };
   }, []);
 
-  const threeMode = mode === "3d-full" || mode === "3d-lite" || allow3d;
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setNear(true);
+      },
+      { rootMargin: "0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const threeMode = near && (mode === "3d-full" || mode === "3d-lite" || allow3d);
   const lite = mode === "3d-lite" || (allow3d && mode !== "3d-full");
 
   useEffect(() => {
@@ -82,7 +100,6 @@ export function PackStage() {
           alt="A closed Yatra incense pack and the same pack open, showing the sticks inside (placeholder artwork)"
           width={1200}
           height={800}
-          fetchPriority="high"
           hidden={threeMode}
         />
         {threeMode ? <PackCanvas progress={progress} lite={lite} /> : null}

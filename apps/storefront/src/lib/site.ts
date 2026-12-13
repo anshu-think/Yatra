@@ -6,8 +6,11 @@ export function publicPath(path: string) {
   return path;
 }
 
+/** Placeholder origin until a real domain is set. Never fall back to localhost. */
+const PLACEHOLDER_SITE_URL = "https://yatra.example";
+
 export function siteUrl() {
-  const value = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8000";
+  const value = process.env.NEXT_PUBLIC_SITE_URL || PLACEHOLDER_SITE_URL;
   return value.replace(/\/$/, "");
 }
 

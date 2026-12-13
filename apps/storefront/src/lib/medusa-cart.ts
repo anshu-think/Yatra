@@ -59,7 +59,7 @@ export async function addMedusaLine(input: {
   if (!key) {
     return {
       ok: false,
-      notice: "The test shop backend is not running. Run npm run dev.",
+      notice: "PLACEHOLDER: the shop cannot be reached right now.",
     };
   }
   try {
@@ -69,7 +69,7 @@ export async function addMedusaLine(input: {
       const region = await storeFetch("/store/regions");
       const regionId = region?.regions?.[0]?.id;
       if (!regionId) {
-        return { ok: false, notice: "The test shop backend is not running. Run npm run dev." };
+        return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
       }
       const created = await storeFetch("/store/carts", {
         method: "POST",
@@ -77,7 +77,7 @@ export async function addMedusaLine(input: {
       });
       cartId = created?.cart?.id;
       if (!cartId) {
-        return { ok: false, notice: "The test shop backend is not running. Run npm run dev." };
+        return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
       }
       jar.set(CART_COOKIE, cartId, { httpOnly: true, sameSite: "lax", path: "/" });
     }
@@ -97,7 +97,7 @@ export async function addMedusaLine(input: {
     }
     return { ok: true, cart: mapCart(updated.cart) };
   } catch {
-    return { ok: false, notice: "The test shop backend is not running. Run npm run dev." };
+    return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
   }
 }
 

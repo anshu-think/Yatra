@@ -54,14 +54,30 @@ describe("approved SEO copy", () => {
     expect(item).toMatch(/\/products$/);
     expect(item).not.toContain("/shop");
     const offer = productJsonLd({
-      name: "PLACEHOLDER Ram Niwas",
-      description: "PLACEHOLDER",
+      name: "Ram Niwas",
+      description: "PLACEHOLDER. Real blend to confirm.",
       slug: "ram-niwas",
-      price: 100,
-      availability: "InStock",
+      sku: "PLACEHOLDER-001",
+      imagePath: "/images/product/placeholder-pack.png",
     });
+    expect(offer.name).toBe("Ram Niwas");
+    expect(offer).not.toHaveProperty("description");
+    expect(offer).not.toHaveProperty("sku");
     expect(offer.offers.url).toMatch(/\/products\/ram-niwas$/);
     expect(offer.offers.url).not.toContain("/shop");
+    expect(offer.offers).not.toHaveProperty("price");
+    expect(offer.offers).not.toHaveProperty("priceCurrency");
+    expect(offer.offers).not.toHaveProperty("availability");
+    expect(offer.image[0]).toMatch(/\/images\/product\/placeholder-pack\.png$/);
+    expect(offer.offers).not.toHaveProperty("priceValidUntil");
+    expect(offer.offers).not.toHaveProperty("shippingDetails");
+    expect(offer.offers).not.toHaveProperty("hasMerchantReturnPolicy");
+    expect(JSON.stringify(offer)).not.toContain("PLACEHOLDER");
+    expect(JSON.stringify(offer)).not.toContain("to confirm");
+    const rendered = pageMetadata(seo.collections["ram-niwas"], "/collections/ram-niwas");
+    expect(String(rendered.description)).not.toContain("[to confirm]");
+    expect(String(rendered.openGraph?.description)).not.toContain("[to confirm]");
+    expect(offer.image[0]).not.toContain("localhost");
   });
 });
 

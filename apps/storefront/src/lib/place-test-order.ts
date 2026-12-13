@@ -32,7 +32,7 @@ async function medusa(path: string, init?: RequestInit) {
 export async function placeTestOrder(input: Address) {
   const regions = await medusa("/store/regions?fields=*payment_providers");
   if (!regions) {
-    return { ok: false as const, notice: "The test shop backend is not running. Run npm run dev." };
+    return { ok: false as const, notice: "PLACEHOLDER: the shop cannot be reached right now." };
   }
   const region = regions.regions?.[0];
   const provider = region?.payment_providers?.find(

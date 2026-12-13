@@ -1,17 +1,17 @@
 # Lighthouse mobile
 
-Run on 13 Dec 2026 against `next start` at http://localhost:8000, headless Chrome, mobile preset. Home also used SwiftShader flags. Scores are 0 to 100.
+Current numbers are the run after the QA fixes on `build/pr8-hero`, against `next start` at http://localhost:8000, headless Chrome, mobile preset. Scores are performance / accessibility / best practices / SEO.
 
-| Page | Performance | Accessibility | Best practices | SEO |
-|---|---|---|---|---|
-| Home `/` | 82 | 100 | 100 | 69 |
-| Products `/products` | 98 | 100 | 100 | 69 |
-| Product `/products/ram-niwas` | 98 | 100 | 100 | 69 |
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Home `/` | 88 | 100 | 100 | 69 | 2.6 s | 380 ms | 0 |
+| Products `/products` | 98 | 100 | 100 | 69 | 2.1 s | 100 ms | 0 |
+| Product `/products/ram-niwas` | 97 | 100 | 100 | 69 | 2.4 s | 140 ms | 0 |
 
-Home vitals from the same run: LCP 2.8 s, CLS 0, total blocking time 560 ms.
+The run before these QA fixes (hero dots at 24px, logo still stretched) was Home 92 / 100 / 96 / 69, `/products` 98 / 100 / 96 / 69, `/products/ram-niwas` 98 / 100 / 96 / 69. Best practices is 100 after the logo aspect-ratio fix. Home performance moved from 92 to 88, and the product page from 98 to 97.
 
 The SEO score is 69 because the test run sends `noindex` unless `NEXT_PUBLIC_ALLOW_INDEX=true`. The failed audit is `is-crawlable`. That is intentional. Cart and checkout stay `noindex, follow` even when that flag is on, and they stay out of the sitemap.
 
-No horizontal overflow was measured at 360, 390, 768 or 1280 on Home, products, a product page, story, checkout, FAQ or legal.
+An earlier polish run, before the hero stills, recorded Home 82 / 100 / 100 / 69 (LCP 2.8 s, CLS 0, TBT 560 ms) and 98 / 100 / 100 / 69 on the listing and product page. Those numbers are superseded by the table above.
 
 Frame rate of the 3D pack on a real phone was not measured. This machine's headless Chrome is not that measurement.

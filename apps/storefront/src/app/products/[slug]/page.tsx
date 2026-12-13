@@ -32,7 +32,6 @@ export default async function ProductPage({
   const found = productBySlug(slug);
   if (!found) notFound();
   const { collection, product } = found;
-  const price = product.variants[0]?.priceInr ?? 0;
   return (
     <article className="section">
       <div className="container product-layout">
@@ -40,16 +39,16 @@ export default async function ProductPage({
           data={breadcrumbJsonLd([
             { name: "Products", path: "/products" },
             { name: collection.name, path: `/collections/${collection.slug}` },
-            { name: product.title, path: `/products/${product.slug}` },
+            { name: collection.name, path: `/products/${product.slug}` },
           ])}
         />
         <JsonLd
           data={productJsonLd({
-            name: product.title,
-            description: `PLACEHOLDER. ${collection.line} Real blend to confirm.`,
+            name: collection.name,
             slug: product.slug,
-            price,
-            availability: "InStock",
+            // Blend, SKU and catalogue price stay in the placeholder copy
+            // on the page. They are not product claims.
+            imagePath: "/images/product/placeholder-pack.png",
           })}
         />
         <div>
