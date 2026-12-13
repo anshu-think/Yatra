@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  CREAM,
+  INK,
+  MIN_LABEL_CONTRAST,
+  blendOver,
+  contrastRatio,
+  cssGlassOverBlack,
+  failingGlassLevel,
+} from "./glass-contrast";
 
 function readRgb(value: string): [number, number, number, number] | null {
   const match = value.match(/rgba?\(([^)]+)\)/);
@@ -10,24 +19,21 @@ function readRgb(value: string): [number, number, number, number] | null {
   return [parts[0], parts[1], parts[2], parts[3] ?? 1];
 }
 
-function blend(color: [number, number, number, number], under: [number, number, number]) {
-  const alpha = color[3];
-  return [
-    color[0] * alpha + under[0] * (1 - alpha),
-    color[1] * alpha + under[1] * (1 - alpha),
-    color[2] * alpha + under[2] * (1 - alpha),
-  ] as [number, number, number];
+function nearCream(rgb: readonly number[]) {
+  return CREAM.every((channel, index) => Math.abs(channel - rgb[index]) <= 2);
 }
 
-function channel(value: number) {
-  const s = value / 255;
-  return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-}
-
-function contrast(fg: [number, number, number, number], bg: [number, number, number]) {
-  const a = 0.2126 * channel(fg[0]) + 0.7152 * channel(fg[1]) + 0.0722 * channel(fg[2]);
-  const b = 0.2126 * channel(bg[0]) + 0.7152 * channel(bg[1]) + 0.0722 * channel(bg[2]);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+/** WebGL is only legal over an opaque #F4ECDD fill, with no image behind the label. */
+function sitsOnPlainCream(el: HTMLElement) {
+  let node: HTMLElement | null = el.parentElement;
+  while (node) {
+    const style = getComputedStyle(node);
+    if (style.backgroundImage && style.backgroundImage !== "none") return false;
+    const bg = readRgb(style.backgroundColor);
+    if (bg && bg[3] >= 0.98) return nearCream(bg);
+    node = node.parentElement;
+  }
+  return false;
 }
 
 export function Glass({
@@ -45,34 +51,44 @@ export function Glass({
   className?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const [fallback, setFallback] = useState<"css" | "solid" | null>(null);
+  const resolved = fallback ?? level;
 
   useEffect(() => {
     const host = ref.current;
-    if (!host) return;
+    if (!host || fallback === "solid") return;
     const label = host.querySelector("a, button, h1, h2, h3, p");
     if (!(label instanceof HTMLElement)) return;
-    const fg = readRgb(getComputedStyle(label).color);
+    const fg = readRgb(getComputedStyle(label).color) ?? [...INK, 1];
+    if (resolved === "webgl" && (!sitsOnPlainCream(host) || contrastRatio(fg, CREAM) < MIN_LABEL_CONTRAST)) {
+      setFallback(failingGlassLevel("webgl"));
+      return;
+    }
     const bg = readRgb(getComputedStyle(host).backgroundColor);
-    if (!fg || !bg) return;
-    const worst = blend(bg, [0, 0, 0]);
-    if (contrast(fg, worst) >= 4.5) return;
-    host.dataset.glassLevel = "solid";
-  }, []);
+    if (!bg || bg[3] === 0) {
+      if (cssGlassOverBlack(fg) < MIN_LABEL_CONTRAST) setFallback("solid");
+      return;
+    }
+    const worst = blendOver(bg, [0, 0, 0]);
+    if (contrastRatio(fg, worst) >= MIN_LABEL_CONTRAST) return;
+    setFallback(resolved === "webgl" ? failingGlassLevel("webgl") : "solid");
+  }, [fallback, resolved]);
 
   useEffect(() => {
     const host = ref.current;
-    if (!host || level !== "webgl") return;
+    if (!host || resolved !== "webgl") return;
     let stop = () => {};
     let dead = false;
 
     const sync = () => {
       stop();
       stop = () => {};
-      if (level !== "webgl") return;
+      if (resolved !== "webgl") return;
       if (host.closest("[data-glass-lock='css']")) return;
       if (document.documentElement.dataset.glass === "solid") return;
+      if (!sitsOnPlainCream(host)) return;
       void import("@/lib/liquid-glass/session").then((mod) => {
-        if (dead || level !== "webgl") return;
+        if (dead || resolved !== "webgl") return;
         stop = mod.attach(host, { shape, kind });
       });
     };
@@ -88,14 +104,14 @@ export function Glass({
       observer.disconnect();
       stop();
     };
-  }, [kind, level, shape]);
+  }, [kind, resolved, shape]);
 
   const Tag = kind === "card" ? "div" : "span";
   return (
     <Tag
       ref={ref as React.Ref<HTMLDivElement>}
       className={`glass-host glass-${kind} glass-${shape} ${className}`.trim()}
-      data-glass-level={level}
+      data-glass-level={resolved}
     >
       {children}
     </Tag>
