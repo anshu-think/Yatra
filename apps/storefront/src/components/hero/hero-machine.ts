@@ -21,6 +21,6 @@ export function moveToward(from: SceneId, to: SceneId): Move | null {
   return delta > 0 ? "forward" : "back";
 }
 
-export function hasClip(scene: { clipMp4: string; clipWebm: string }) {
-  return Boolean(scene.clipMp4 || scene.clipWebm);
+export function hasClip(scene: { clip: { desktop: { mp4: string }; mobile: { mp4: string } } }) {
+  return Boolean(scene.clip.desktop.mp4 || scene.clip.mobile.mp4);
 }

@@ -27,7 +27,7 @@ describe("hero machine", () => {
     expect(HERO_SCENES.every((scene) => !scene.href.includes("/shop"))).toBe(true);
   });
 
-  it("serves approved stills and leaves the sniff clips empty", () => {
+  it("serves approved stills and the measured sniff-clip durations", () => {
     expect(HERO_SCENES.map((scene) => scene.still.src)).toEqual([
       "/hero/p0-1600.webp",
       "/hero/h1-1600.webp",
@@ -35,7 +35,8 @@ describe("hero machine", () => {
       "/hero/h3-1600.webp",
       "/hero/h4-1600.webp",
     ]);
-    expect(HERO_SCENES.every((scene) => scene.clipMp4 === "" && scene.clipWebm === "")).toBe(true);
+    expect(HERO_SCENES.map((scene) => scene.clip.durationMs)).toEqual([2792, 2958, 2792, 2958, 2958]);
+    expect(HERO_SCENES.every((scene) => scene.clip.desktop.mp4.endsWith(".mp4"))).toBe(true);
     expect(HERO_SCENES.every((scene) => scene.still.alt.length > 0 && scene.still.alt.length <= 125)).toBe(
       true
     );

@@ -1,10 +1,42 @@
-/** Timing is config. A shorter clip only needs new files and a new clipDurationMs. */
+/** Crossfade length is shared. Each clip carries its own duration as a fallback. */
 export const heroTiming = {
-  clipDurationMs: 2500,
   crossfadeMs: 700,
   reducedCrossfadeMs: 0,
   stillWaitMs: 800,
 } as const;
+
+const CLIP_DESKTOP = "(min-width: 768px)";
+const CLIP_MOBILE = "(max-width: 767px)";
+
+export type HeroClip = {
+  /** Fallback if the file's metadata duration is missing. Milliseconds. */
+  durationMs: number;
+  desktop: { mp4: string; webm: string };
+  mobile: { mp4: string; webm: string };
+};
+
+function clip(file: string, durationMs: number): HeroClip {
+  return {
+    durationMs,
+    desktop: {
+      mp4: `/hero/clips/${file}-1600.mp4`,
+      webm: `/hero/clips/${file}-1600.webm`,
+    },
+    mobile: {
+      mp4: `/hero/clips/${file}-960.mp4`,
+      webm: `/hero/clips/${file}-960.webm`,
+    },
+  };
+}
+
+export function clipSources(scene: HeroClip) {
+  return [
+    { src: scene.desktop.webm, type: "video/webm", media: CLIP_DESKTOP },
+    { src: scene.mobile.webm, type: "video/webm", media: CLIP_MOBILE },
+    { src: scene.desktop.mp4, type: "video/mp4", media: CLIP_DESKTOP },
+    { src: scene.mobile.mp4, type: "video/mp4", media: CLIP_MOBILE },
+  ];
+}
 
 const STILL_WIDTHS = [640, 1080, 1600, 2720] as const;
 
@@ -50,9 +82,7 @@ export type HeroScene = {
   /** Start your Yatra destination. Canonical listing paths, not /shop. */
   href: string;
   still: HeroStill;
-  /** Sniff clips S0–S4 are not supplied yet. Leave these empty. */
-  clipMp4: string;
-  clipWebm: string;
+  clip: HeroClip;
 };
 
 export const HERO_SCENES: HeroScene[] = [
@@ -68,8 +98,7 @@ export const HERO_SCENES: HeroScene[] = [
       "p0",
       "A woman in a blue saree holds a lit incense stick beside oil lamps and a brass murti."
     ),
-    clipMp4: "",
-    clipWebm: "",
+    clip: clip("s0", 2792),
   },
   {
     id: "ram-niwas",
@@ -83,8 +112,7 @@ export const HERO_SCENES: HeroScene[] = [
       "h1",
       "A woman in a blue saree holds a lit incense stick in a garden, with a small stone temple beyond."
     ),
-    clipMp4: "",
-    clipWebm: "",
+    clip: clip("s1", 2958),
   },
   {
     id: "parvath-buti",
@@ -98,8 +126,7 @@ export const HERO_SCENES: HeroScene[] = [
       "h2",
       "A woman in a blue saree holds a lit incense stick on a rocky slope, with snow peaks behind her."
     ),
-    clipMp4: "",
-    clipWebm: "",
+    clip: clip("s2", 2792),
   },
   {
     id: "vrindavan-kunj",
@@ -113,8 +140,7 @@ export const HERO_SCENES: HeroScene[] = [
       "h3",
       "A woman in a blue saree holds a lit incense stick beside a river, under a fruiting tree."
     ),
-    clipMp4: "",
-    clipWebm: "",
+    clip: clip("s3", 2958),
   },
   {
     id: "kashi-ghat",
@@ -128,8 +154,7 @@ export const HERO_SCENES: HeroScene[] = [
       "h4",
       "A woman in a blue saree holds a lit incense stick on stone steps beside a river and temples."
     ),
-    clipMp4: "",
-    clipWebm: "",
+    clip: clip("s4", 2958),
   },
 ];
 

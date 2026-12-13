@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   EXPLORE_HREF,
   HERO_SCENES,
+  clipSources,
   heroTiming,
   sceneById,
   type SceneId,
@@ -26,6 +27,8 @@ export function Hero() {
   const root = useRef<HTMLElement>(null);
   const forwardControl = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const endState = useRef(false);
+  const clipTarget = useRef<SceneId | null>(null);
+  const fadeLock = useRef(false);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -46,6 +49,8 @@ export function Hero() {
   }, []);
 
   const finish = useCallback((next: SceneId) => {
+    fadeLock.current = false;
+    clipTarget.current = null;
     setCurrent(next);
     setIncoming(null);
     setPhase("still");
@@ -60,6 +65,9 @@ export function Hero() {
 
   const beginCrossfade = useCallback(
     (next: SceneId) => {
+      if (fadeLock.current) return;
+      fadeLock.current = true;
+      clearTimers();
       const duration = reduce ? heroTiming.reducedCrossfadeMs : heroTiming.crossfadeMs;
       setIncoming(next);
       setPhase("crossfade");
@@ -73,6 +81,15 @@ export function Hero() {
     [finish, reduce]
   );
 
+  const armClipFallback = useCallback(
+    (next: SceneId, ms: number) => {
+      clearTimers();
+      const id = window.setTimeout(() => beginCrossfade(next), ms);
+      timers.current.push(id);
+    },
+    [beginCrossfade]
+  );
+
   const go = useCallback(
     (direction: "forward" | "back", target?: SceneId) => {
       if (busy) return;
@@ -80,52 +97,91 @@ export function Hero() {
       if (!next) return;
       clearTimers();
       const scene = sceneById(current);
-      if (direction === "back" || reduce) {
+      if (direction === "back" || reduce || !hasClip(scene)) {
         beginCrossfade(next);
         return;
       }
+      clipTarget.current = next;
       setPhase("clip");
-      const id = window.setTimeout(() => beginCrossfade(next), heroTiming.clipDurationMs);
-      timers.current.push(id);
-      if (!hasClip(scene)) return;
+      armClipFallback(next, scene.clip.durationMs);
     },
-    [beginCrossfade, busy, current, reduce]
+    [armClipFallback, beginCrossfade, busy, current, reduce]
   );
 
+  const onClipMetadata = (event: React.SyntheticEvent<HTMLVideoElement>) => {
+    const next = clipTarget.current;
+    if (!next || fadeLock.current) return;
+    const seconds = event.currentTarget.duration;
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
+    const remain = Math.max(0, seconds - event.currentTarget.currentTime);
+    armClipFallback(next, Math.round(remain * 1000));
+  };
+
+  const onClipEnded = () => {
+    const next = clipTarget.current;
+    if (!next) return;
+    beginCrossfade(next);
+  };
+
   useEffect(() => {
-    const scene = sceneById(current);
+    if (phase !== "clip") return;
+    const video = root.current?.querySelector("video");
+    if (!video) return;
+    const start = () => {
+      void video.play().catch(() => undefined);
+    };
+    if (video.readyState >= 2) start();
+    else video.addEventListener("canplay", start, { once: true });
+    return () => video.removeEventListener("canplay", start);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "still") return;
+    let cancelled = false;
+    let video: HTMLVideoElement | null = null;
     const following = nextScene(current);
-    const preload: HTMLElement[] = [];
-    if (scene.clipMp4 || scene.clipWebm) {
-      const video = document.createElement("video");
-      video.preload = "auto";
-      video.muted = true;
-      if (scene.clipWebm) {
-        const source = document.createElement("source");
-        source.src = scene.clipWebm;
-        source.type = "video/webm";
-        video.appendChild(source);
-      }
-      if (scene.clipMp4) {
-        const source = document.createElement("source");
-        source.src = scene.clipMp4;
-        source.type = "video/mp4";
-        video.appendChild(source);
-      }
-      video.load();
-      preload.push(video);
-    }
-    if (following) {
+
+    const preloadNext = () => {
+      if (cancelled || !following) return;
       const next = sceneById(following);
       const image = new Image();
       image.sizes = "100vw";
       image.srcset = next.still.avif;
       image.src = next.still.preloadSrc;
-    }
-    return () => {
-      preload.forEach((node) => node.remove());
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      const file = wide ? next.clip.desktop.mp4 : next.clip.mobile.mp4;
+      video = document.createElement("video");
+      video.preload = "auto";
+      video.muted = true;
+      video.playsInline = true;
+      video.src = file;
+      video.load();
     };
-  }, [current]);
+
+    if (current === "opening") {
+      const plate = root.current?.querySelector("img");
+      if (plate && plate.complete && plate.naturalWidth > 0) {
+        const id = window.setTimeout(preloadNext, 0);
+        return () => {
+          cancelled = true;
+          window.clearTimeout(id);
+          video?.remove();
+        };
+      }
+      plate?.addEventListener("load", preloadNext, { once: true });
+      return () => {
+        cancelled = true;
+        plate?.removeEventListener("load", preloadNext);
+        video?.remove();
+      };
+    }
+
+    preloadNext();
+    return () => {
+      cancelled = true;
+      video?.remove();
+    };
+  }, [current, phase]);
 
   function onKey(event: React.KeyboardEvent) {
     if (event.key === "ArrowRight") {
@@ -170,15 +226,20 @@ export function Hero() {
             muted
             playsInline
             autoPlay
+            preload="none"
             poster={scene.still.src}
-            onError={() => beginCrossfade(nextScene(current) ?? current)}
+            onLoadedMetadata={onClipMetadata}
+            onEnded={onClipEnded}
+            onError={(event) => {
+              if (event.target !== event.currentTarget) return;
+              const next = clipTarget.current;
+              if (next) beginCrossfade(next);
+            }}
           >
-            {scene.clipWebm ? <source src={scene.clipWebm} type="video/webm" /> : null}
-            {scene.clipMp4 ? <source src={scene.clipMp4} type="video/mp4" /> : null}
+            {clipSources(scene.clip).map((source) => (
+              <source key={source.src} src={source.src} type={source.type} media={source.media} />
+            ))}
           </video>
-        ) : null}
-        {phase === "clip" && !hasClip(scene) ? (
-          <p className="hero-clip-placeholder">PLACEHOLDER clip</p>
         ) : null}
         <p className="hero-chip">{shown.chip}</p>
         {shown.notes ? <p className="hero-notes">{shown.notes}</p> : null}

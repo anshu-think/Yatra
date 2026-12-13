@@ -1,5 +1,18 @@
 # Lighthouse mobile
 
+## After the sniff clips (PR #11)
+
+Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Home `/` | 92 | 100 | 100 | 69 |
+| Products `/products` | 94 | 100 | 100 | 69 |
+| Product `/products/ram-niwas` | 97 | 100 | 100 | 69 |
+| Story `/story` | 96 | 100 | 100 | 69 |
+
+Against PR #10 (89, 95, 93, 95), Home rose by 3, the product page by 4, and Story by 1. `/products` fell by 1. The clips are not fetched before the opening still has loaded.
+
 ## After liquid glass (PR #10)
 
 Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.
