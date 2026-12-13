@@ -35,7 +35,7 @@ npm run e2e
 - Listing: `/products` (filter by Ram Niwas, Parvath Buti, Vrindavan Kunj, Kashi Ghat)
 - Product: `/products/[slug]`
 - Collection: `/collections/[slug]`
-- Every "Shop Yatra" link goes to `/products`
+- `/products` is a permanent URL. Do not rename it or redirect it. Shop Yatra links outside the hero go there. The hero button is "Start your Yatra" and is on hold.
 - Payments: Medusa manual provider `pp_system_default` only. See `docs/PAYMENTS.md`.
 
 The home hero is a labelled placeholder: HERO - PENDING UPDATED SPEC. The pack section is the second section.
