@@ -2,7 +2,16 @@ import { NextResponse } from "next/server";
 import { isEmail } from "@/lib/validators";
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as {
+  let parsed: unknown;
+  try {
+    parsed = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Error: check the form and try again." }, { status: 400 });
+  }
+  if (!parsed || typeof parsed !== "object") {
+    return NextResponse.json({ error: "Error: check the form and try again." }, { status: 400 });
+  }
+  const body = parsed as {
     name?: string;
     email?: string;
     message?: string;

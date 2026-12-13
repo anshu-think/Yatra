@@ -16,7 +16,7 @@ const FILES = {
 } as const;
 
 const SIZE = {
-  horizontal: { width: 175, height: 82 },
+  horizontal: { width: 102, height: 48 },
   stacked: { width: 99, height: 125 },
   mark: { width: 87, height: 82 },
 } as const;
@@ -42,7 +42,9 @@ export function Logo({
       alt={decorative ? "" : "Yatra"}
       width={size.width}
       height={size.height}
-      sizes={variant === "stacked" ? "120px" : "176px"}
+      sizes={
+        variant === "stacked" ? "120px" : variant === "horizontal" ? "(max-width: 767px) 68px, 102px" : "88px"
+      }
       priority={priority}
       className={variant === "stacked" ? "logo-stacked" : "logo-horizontal"}
     />

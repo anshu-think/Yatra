@@ -57,11 +57,17 @@ describe("approved SEO copy", () => {
       name: "PLACEHOLDER Ram Niwas",
       description: "PLACEHOLDER",
       slug: "ram-niwas",
+      sku: "PLACEHOLDER-001",
+      imagePath: "/hero/h1-1600.webp",
       price: 100,
       availability: "InStock",
     });
     expect(offer.offers.url).toMatch(/\/products\/ram-niwas$/);
     expect(offer.offers.url).not.toContain("/shop");
+    expect(offer.image[0]).toMatch(/^https:\/\/.+\/hero\/h1-1600\.webp$/);
+    expect(offer.image[0]).not.toContain("localhost");
+    expect(offer.sku).toBe("PLACEHOLDER-001");
+    expect(offer.offers.priceCurrency).toBe("INR");
   });
 });
 

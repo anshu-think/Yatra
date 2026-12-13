@@ -30,7 +30,7 @@ export function CartView() {
   if (!lines.length) {
     return (
       <p data-placeholder="true">
-        PLACEHOLDER: your bag is empty. {notice}
+        PLACEHOLDER: your cart is empty. {notice}
       </p>
     );
   }

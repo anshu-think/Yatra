@@ -23,6 +23,8 @@ export function Hero() {
   const busy = phase !== "still";
   const timers = useRef<number[]>([]);
   const root = useRef<HTMLElement>(null);
+  const forwardControl = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
+  const endState = useRef(false);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -139,6 +141,15 @@ export function Hero() {
   const atEnd = current === "kashi-ghat";
   const opening = current === "opening";
 
+  useEffect(() => {
+    const enteredEnd = atEnd && !endState.current;
+    endState.current = atEnd;
+    if (!enteredEnd) return;
+    if (document.activeElement === document.body) {
+      forwardControl.current?.focus();
+    }
+  }, [atEnd]);
+
   return (
     <section
       ref={root}
@@ -196,11 +207,16 @@ export function Hero() {
               : `Opens the shop at ${scene.name}`}
           </span>
           {atEnd ? (
-            <Link className="hero-explore" href={EXPLORE_HREF}>
+            <Link
+              ref={forwardControl as React.Ref<HTMLAnchorElement>}
+              className="hero-explore"
+              href={EXPLORE_HREF}
+            >
               Explore the collections
             </Link>
           ) : (
             <button
+              ref={forwardControl as React.Ref<HTMLButtonElement>}
               type="button"
               className="hero-arrow"
               aria-label={`Next scene: ${sceneById(nextScene(current) as SceneId).name}`}

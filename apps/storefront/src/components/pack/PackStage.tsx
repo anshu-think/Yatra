@@ -15,6 +15,7 @@ export function PackStage() {
   const [progress, setProgress] = useState(0);
   const [openPoster, setOpenPoster] = useState(false);
   const [allow3d, setAllow3d] = useState(false);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -47,7 +48,20 @@ export function PackStage() {
     };
   }, []);
 
-  const threeMode = mode === "3d-full" || mode === "3d-lite" || allow3d;
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setNear(true);
+      },
+      { rootMargin: "200% 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const threeMode = near && (mode === "3d-full" || mode === "3d-lite" || allow3d);
   const lite = mode === "3d-lite" || (allow3d && mode !== "3d-full");
 
   useEffect(() => {
@@ -86,7 +100,6 @@ export function PackStage() {
           alt="A closed Yatra incense pack and the same pack open, showing the sticks inside (placeholder artwork)"
           width={1200}
           height={800}
-          fetchPriority="high"
           hidden={threeMode}
         />
         {threeMode ? <PackCanvas progress={progress} lite={lite} /> : null}

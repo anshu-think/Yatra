@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { collections } from "@/content/catalogue";
-import { seo } from "@/content/seo";
+import { seo, SITE_NAME } from "@/content/seo";
 import { Hero } from "@/components/hero/Hero";
 import { openingStill } from "@/components/hero/hero.config";
 import { PackStage } from "@/components/pack/PackStage";
@@ -23,8 +23,9 @@ export default function HomePage() {
         fetchPriority="high"
       />
       <Hero />
-      <section className="section" aria-labelledby="collections-heading">
+      <section className="section" aria-labelledby="home-title">
         <div className="container">
+          <h1 id="home-title" className="home-title">{SITE_NAME}</h1>
           <h2 id="collections-heading">The four collections</h2>
           <div className="grid" data-grid>
             {collections.map((collection) => (

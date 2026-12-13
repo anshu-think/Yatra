@@ -63,8 +63,10 @@
 }
 
 .logo-horizontal {
-  width: auto;
-  height: var(--space-6);
+  width: 68px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .logo-stacked {
@@ -77,6 +79,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);
+  flex-shrink: 0;
   text-decoration: none;
   color: var(--text-100);
 }
@@ -164,6 +167,10 @@
   margin: 0;
 }
 
+.site-footer .nav-label {
+  color: var(--text-on-dark-100);
+}
+
 .site-footer {
   background: var(--secondary);
   color: var(--text-on-dark-100);
@@ -186,6 +193,7 @@
 .footer-grid {
   display: grid;
   gap: var(--space-4);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 details.card {
@@ -320,6 +328,10 @@ details.card summary h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.home-title {
+  margin-bottom: var(--space-4);
 }
 
 .hero {
@@ -539,6 +551,34 @@ details.card summary h2 {
   gap: var(--space-4);
 }
 
+.product-layout > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.product-layout fieldset {
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.product-layout legend,
+.product-layout label {
+  margin: 0;
+  padding: 0;
+}
+
+.product-layout input[type="number"] {
+  margin: 0;
+  width: var(--space-8);
+  min-height: var(--space-6);
+  padding: var(--space-1) var(--space-2);
+}
+
 .notice {
   border: 1px solid rgb(var(--secondary-rgb) / 0.3);
   border-radius: var(--radius-card);
@@ -636,6 +676,15 @@ details.card summary h2 {
 
   .span-tablet-8 {
     grid-column: span 8;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .logo-horizontal {
+    width: 102px;
+    height: 48px;
   }
 
   .product-layout {
