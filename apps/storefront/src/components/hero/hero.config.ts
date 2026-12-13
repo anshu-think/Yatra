@@ -29,6 +29,18 @@ function clip(file: string, durationMs: number): HeroClip {
   };
 }
 
+export function pickClipFile(scene: HeroClip) {
+  const wide = window.matchMedia("(min-width: 768px)").matches;
+  const webm = document.createElement("video").canPlayType('video/webm; codecs="vp9"') !== "";
+  const set = wide ? scene.desktop : scene.mobile;
+  return webm ? set.webm : set.mp4;
+}
+
+/** Mobile posters stay at 960. Desktop keeps the 1600 still. */
+export function posterSrc(still: HeroStill, wide: boolean) {
+  return wide ? still.src : still.src.replace("-1600.webp", "-960.webp");
+}
+
 export function clipSources(scene: HeroClip) {
   return [
     { src: scene.desktop.webm, type: "video/webm", media: CLIP_DESKTOP },

@@ -7,6 +7,8 @@ import {
   HERO_SCENES,
   clipSources,
   heroTiming,
+  pickClipFile,
+  posterSrc,
   sceneById,
   type SceneId,
 } from "./hero.config";
@@ -22,6 +24,7 @@ export function Hero() {
   const [phase, setPhase] = useState<"still" | "clip" | "crossfade">("still");
   const [reduce, setReduce] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [wide, setWide] = useState(false);
   const busy = phase !== "still";
   const timers = useRef<number[]>([]);
   const root = useRef<HTMLElement>(null);
@@ -136,52 +139,67 @@ export function Hero() {
   }, [phase]);
 
   useEffect(() => {
-    if (phase !== "still") return;
+    const media = window.matchMedia("(min-width: 768px)");
+    const sync = () => setWide(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const reduceNow =
+      reduce ||
+      readReduceMotion() ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (phase !== "still" || reduceNow) return;
     let cancelled = false;
-    let video: HTMLVideoElement | null = null;
+    const videos: HTMLVideoElement[] = [];
     const following = nextScene(current);
 
-    const preloadNext = () => {
-      if (cancelled || !following) return;
-      const next = sceneById(following);
-      const image = new Image();
-      image.sizes = "100vw";
-      image.srcset = next.still.avif;
-      image.src = next.still.preloadSrc;
-      const wide = window.matchMedia("(min-width: 768px)").matches;
-      const file = wide ? next.clip.desktop.mp4 : next.clip.mobile.mp4;
-      video = document.createElement("video");
+    const preloadFile = (file: string) => {
+      const video = document.createElement("video");
       video.preload = "auto";
       video.muted = true;
       video.playsInline = true;
       video.src = file;
       video.load();
+      videos.push(video);
+    };
+
+    const preloadClips = () => {
+      if (cancelled) return;
+      preloadFile(pickClipFile(sceneById(current).clip));
+      if (!following) return;
+      const next = sceneById(following);
+      const image = new Image();
+      image.src = next.still.preloadSrc;
+      preloadFile(pickClipFile(next.clip));
     };
 
     if (current === "opening") {
       const plate = root.current?.querySelector("img");
       if (plate && plate.complete && plate.naturalWidth > 0) {
-        const id = window.setTimeout(preloadNext, 0);
+        const id = window.setTimeout(preloadClips, 0);
         return () => {
           cancelled = true;
           window.clearTimeout(id);
-          video?.remove();
+          videos.forEach((node) => node.remove());
         };
       }
-      plate?.addEventListener("load", preloadNext, { once: true });
+      plate?.addEventListener("load", preloadClips, { once: true });
       return () => {
         cancelled = true;
-        plate?.removeEventListener("load", preloadNext);
-        video?.remove();
+        plate?.removeEventListener("load", preloadClips);
+        videos.forEach((node) => node.remove());
       };
     }
 
-    preloadNext();
+    preloadClips();
     return () => {
       cancelled = true;
-      video?.remove();
+      videos.forEach((node) => node.remove());
     };
-  }, [current, phase]);
+  }, [current, phase, reduce]);
 
   function onKey(event: React.KeyboardEvent) {
     if (event.key === "ArrowRight") {
@@ -227,7 +245,7 @@ export function Hero() {
             playsInline
             autoPlay
             preload="none"
-            poster={scene.still.src}
+            poster={posterSrc(scene.still, wide)}
             onLoadedMetadata={onClipMetadata}
             onEnded={onClipEnded}
             onError={(event) => {
