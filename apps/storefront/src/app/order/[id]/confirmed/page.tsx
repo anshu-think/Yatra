@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { placeholderSeo } from "@/content/seo";
+import { Placeholder } from "@/components/ui/Placeholder";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(placeholderSeo("Order confirmation"), "/order/confirmed");
@@ -11,10 +12,16 @@ export default async function ConfirmedPage({
 }) {
   const { id } = await params;
   return (
-    <section className="section">
+    <article className="section">
       <div className="container">
         <h1>Test order placed</h1>
-        <p>Order {id}</p>
+        <p>Order number {id}</p>
+        <Placeholder>
+          <p>PLACEHOLDER: line items appear here from the test order.</p>
+          <p>PLACEHOLDER: totals appear here. Tax handling to confirm.</p>
+          <p>PLACEHOLDER: the shipping address appears here.</p>
+          <p>PLACEHOLDER Standard delivery.</p>
+        </Placeholder>
         <p>No payment was taken and no email was sent. This is a test order.</p>
         <p>
           <Link className="btn btn-primary" href="/products">
@@ -22,6 +29,6 @@ export default async function ConfirmedPage({
           </Link>
         </p>
       </div>
-    </section>
+    </article>
   );
 }
