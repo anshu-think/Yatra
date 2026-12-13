@@ -6,10 +6,10 @@ Mobile preset, `next start`, headless Chrome. Scores are performance / accessibi
 
 | Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
 |---|---|---|---|---|---|---|
-| Home `/` | 94 | 100 | 100 | 69 | 3.1 s | 50 ms |
-| Products `/products` | 95 | 100 | 100 | 69 | 3.0 s | 60 ms |
-| Product `/products/ram-niwas` | 94 | 100 | 100 | 69 | 3.0 s | 90 ms |
-| Story `/story` | 95 | 100 | 100 | 69 | 3.0 s | 30 ms |
+| Home `/` | 93 | 100 | 100 | 69 | 3.2 s | 30 ms |
+| Products `/products` | 95 | 100 | 100 | 69 | 2.9 s | 60 ms |
+| Product `/products/ram-niwas` | 96 | 100 | 100 | 69 | 2.8 s | 60 ms |
+| Story `/story` | 96 | 100 | 100 | 69 | 2.8 s | 20 ms |
 
 Home desktop (desktop preset): 100 / 100 / 100 / 69, LCP 0.7 s, TBT 0 ms. The html2canvas long tasks are gone.
 
