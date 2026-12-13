@@ -11,7 +11,7 @@
 
 ## INR amounts
 
-Medusa 2 stores prices in major units. ₹100 is `amount: 100`, not 10000 paise. The pricing docs and the Next starter's `convertToLocale` both format `calculated_amount` directly. `formatInr` does not divide by 100. A live `GET /store/products` check after seed is still to confirm in this environment if the seed has not been run.
+Medusa 2 stores prices in major units. A live store API call after the seed returned `calculated_amount` **100** with `currency_code` `inr` for the Ram Niwas pack of 20, and **50** for PLACEHOLDER Standard delivery. The completed test order total was **150** INR (100 + 50). That is rupees, not paise. `formatInr` does not divide by 100.
 
 ## Payment provider
 

@@ -16,15 +16,21 @@ export default function HomePage() {
           <h1>HERO - PENDING UPDATED SPEC</h1>
           <p className="tagline">{TAGLINE}</p>
           <Placeholder>
-            <p>
-              PLACEHOLDER: the home hero is waiting for the scene-switcher spec.
-              It is not built in this test run.
+            <p id="hero-hold">
+              PLACEHOLDER: the home hero is on hold. It will use one button, Start
+              your Yatra, on every scene, and an arrow to step through scenes. No
+              shop link sits in the hero.
             </p>
           </Placeholder>
           <p>
-            <Link className="btn btn-primary" href="/products">
-              Shop Yatra
-            </Link>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled
+              aria-describedby="hero-hold"
+            >
+              Start your Yatra
+            </button>
           </p>
         </div>
       </section>

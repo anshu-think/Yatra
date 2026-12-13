@@ -6,9 +6,8 @@ import { isEmail, isIndiaPhone, isPinCode } from "@/lib/validators";
 
 export function CheckoutForm() {
   const [error, setError] = useState("");
-  const [done, setDone] = useState("");
 
-  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email") ?? "");
@@ -32,13 +31,33 @@ export function CheckoutForm() {
       return;
     }
     setError("");
-    setDone("Test mode: no payment is taken. Stripe is not connected.");
+    const response = await fetch("/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email,
+        phone,
+        pin,
+        state,
+        line1: String(data.get("line1") ?? ""),
+        city: String(data.get("city") ?? ""),
+        name: String(data.get("name") ?? "PLACEHOLDER Buyer"),
+      }),
+    });
+    const payload = (await response.json()) as { error?: string; id?: string };
+    if (!response.ok || !payload.id) {
+      setError(payload.error || "Error: the test order was not placed.");
+      return;
+    }
+    window.location.assign(`/order/${payload.id}/confirmed`);
   }
 
   return (
     <form className="field" onSubmit={onSubmit}>
       <p>Test mode: no payment is taken.</p>
       <p>PLACEHOLDER: tax handling to confirm. Delivery is the placeholder flat rate.</p>
+      <label htmlFor="full-name">Full name</label>
+      <input id="full-name" name="name" autoComplete="name" defaultValue="PLACEHOLDER Buyer" required />
       <label htmlFor="email">Email</label>
       <input id="email" name="email" type="email" autoComplete="email" required />
       <label htmlFor="phone">Phone</label>
@@ -69,7 +88,6 @@ export function CheckoutForm() {
       <button className="btn btn-primary" type="submit">
         Place test order
       </button>
-      {done ? <p>{done}</p> : null}
     </form>
   );
 }
