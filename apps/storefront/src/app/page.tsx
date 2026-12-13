@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { collections } from "@/content/catalogue";
-import { seo, TAGLINE } from "@/content/seo";
+import { seo } from "@/content/seo";
 import { PackStage } from "@/components/pack/PackStage";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { Price } from "@/components/ui/Price";
@@ -14,23 +14,18 @@ export default function HomePage() {
       <section className="hero-pending" aria-label="Hero pending updated spec">
         <div className="container">
           <h1>HERO - PENDING UPDATED SPEC</h1>
-          <p className="tagline">{TAGLINE}</p>
           <Placeholder>
-            <p id="hero-hold">
-              PLACEHOLDER: the home hero is on hold. It will use one button, Start
-              your Yatra, on every scene, and an arrow to step through scenes. No
-              shop link sits in the hero.
+            <p>
+              PLACEHOLDER: the home hero is on hold. One button, Start your Yatra,
+              is the same on every scene and links to /shop. The arrow is not
+              built yet. On scene 4 it will read Explore the collections and also
+              link to /shop.
             </p>
           </Placeholder>
           <p>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled
-              aria-describedby="hero-hold"
-            >
+            <Link className="btn btn-primary" href="/shop">
               Start your Yatra
-            </button>
+            </Link>
           </p>
         </div>
       </section>
@@ -40,7 +35,6 @@ export default function HomePage() {
           <h2>PLACEHOLDER: what Yatra is.</h2>
           <Placeholder>
             <p>PLACEHOLDER: what Yatra is. Real brand copy to confirm.</p>
-            <p>{TAGLINE}</p>
           </Placeholder>
         </div>
       </section>
@@ -74,7 +68,6 @@ export default function HomePage() {
       <section className="section surface-dark">
         <div className="container">
           <h2>PLACEHOLDER: Ready when you are.</h2>
-          <p className="tagline footer-tagline">{TAGLINE}</p>
           <p>
             <Link className="btn btn-inverted" href="/products">
               Shop Yatra

@@ -5,8 +5,7 @@ import { siteUrl } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   const now = new Date();
-  // /products is a permanent URL. The launch video end card links here.
-  // Do not rename it and do not redirect it.
+  // /products is the canonical listing URL. /shop is a 308 redirect and is not listed.
   const staticPaths = [
     "/",
     "/products",

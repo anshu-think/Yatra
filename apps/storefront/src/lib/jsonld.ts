@@ -1,4 +1,4 @@
-import { siteUrl } from "@/lib/site";
+import { publicPath, siteUrl } from "@/lib/site";
 import { TAGLINE } from "@/content/seo";
 
 export function organizationJsonLd() {
@@ -22,7 +22,7 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: `${url}${item.path}`,
+      item: `${url}${publicPath(item.path)}`,
     })),
   };
 }

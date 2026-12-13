@@ -1,8 +1,8 @@
 # Spec deviations
 
-1. Home hero is on hold. The first section reads "HERO - PENDING UPDATED SPEC". It has one button, "Start your Yatra", and no shop link. The arrow and the scenes wait for the updated spec. The pack section is second.
+1. Home hero is on hold. The first section reads "HERO - PENDING UPDATED SPEC". It has one link, "Start your Yatra", to `/shop`. The arrow is not built. On scene 4 that arrow will read "Explore the collections" and also go to `/shop`. The pack section is second.
 2. Catalogue is the four approved collections (Ram Niwas, Parvath Buti, Vrindavan Kunj, Kashi Ghat), not the three ingredient products in the original spec. One placeholder product per collection, two pack sizes.
-3. Public URLs are `/products`, `/products/[slug]` and `/collections/[slug]`, not `/shop`.
+3. The listing URL is `/products`. `/shop` is a permanent 308 redirect to `/products` and is not in the sitemap. Canonical tags, Open Graph URLs, and JSON-LD breadcrumbs use `/products`.
 4. Outside the hero, "Shop Yatra" links to `/products`. That path is permanent: it stays in the sitemap, and it is not renamed or redirected. There is no video section on the site.
 5. Approved SEO copy replaces the "{Page} | Yatra Incense (test run)" titles on Home, Ingredients, the four collections, the product template, Cart and Checkout. Other pages still use a PLACEHOLDER title because they are not in that copy.
 6. Cart and Checkout are `noindex, follow`, omitted from the sitemap, and not disallowed in robots.txt. Other pages are noindex unless `NEXT_PUBLIC_ALLOW_INDEX=true`.

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { collections } from "@/content/catalogue";
-import { TAGLINE } from "@/content/seo";
 import { Logo } from "@/components/ui/Logo";
 
 const LINKS = [
@@ -35,7 +34,6 @@ export function Header() {
         <div className="header-bar">
           <Link href="/" className="brand-lockup">
             <Logo variant="horizontal" tone="on-cream" priority />
-            <p className="tagline">{TAGLINE}</p>
           </Link>
           <nav className="nav-desktop" aria-label="Primary">
             <Link href="/products">Products</Link>
