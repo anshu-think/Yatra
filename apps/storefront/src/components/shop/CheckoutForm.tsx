@@ -1,0 +1,75 @@
+"use client";
+
+import { useState } from "react";
+import { INDIA_SUBDIVISIONS } from "@/lib/india";
+import { isEmail, isIndiaPhone, isPinCode } from "@/lib/validators";
+
+export function CheckoutForm() {
+  const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "");
+    const phone = String(data.get("phone") ?? "");
+    const pin = String(data.get("pin") ?? "");
+    const state = String(data.get("state") ?? "");
+    if (!isEmail(email)) {
+      setError("Error: enter an email address.");
+      return;
+    }
+    if (!isIndiaPhone(phone)) {
+      setError("Error: enter a 10-digit phone number.");
+      return;
+    }
+    if (!isPinCode(pin)) {
+      setError("Error: enter a 6-digit PIN code.");
+      return;
+    }
+    if (!state) {
+      setError("Error: choose a state or union territory.");
+      return;
+    }
+    setError("");
+    setDone("Test mode: no payment is taken. Stripe is not connected.");
+  }
+
+  return (
+    <form className="field" onSubmit={onSubmit}>
+      <p>Test mode: no payment is taken.</p>
+      <p>PLACEHOLDER: tax handling to confirm. Delivery is the placeholder flat rate.</p>
+      <label htmlFor="email">Email</label>
+      <input id="email" name="email" type="email" autoComplete="email" required />
+      <label htmlFor="phone">Phone</label>
+      <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" required />
+      <label htmlFor="line1">Address line 1</label>
+      <input id="line1" name="line1" autoComplete="address-line1" required />
+      <label htmlFor="city">City</label>
+      <input id="city" name="city" autoComplete="address-level2" required />
+      <label htmlFor="state">State</label>
+      <select id="state" name="state" required defaultValue="">
+        <option value="" disabled>
+          Choose
+        </option>
+        {INDIA_SUBDIVISIONS.map((item) => (
+          <option key={item.code} value={item.code}>
+            {item.name}
+          </option>
+        ))}
+      </select>
+      <label htmlFor="pin">PIN code</label>
+      <input id="pin" name="pin" inputMode="numeric" autoComplete="postal-code" required />
+      <p>Country: India</p>
+      {error ? (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <button className="btn btn-primary" type="submit">
+        Place test order
+      </button>
+      {done ? <p>{done}</p> : null}
+    </form>
+  );
+}

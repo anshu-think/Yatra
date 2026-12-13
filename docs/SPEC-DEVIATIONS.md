@@ -1,0 +1,14 @@
+# Spec deviations
+
+1. Home hero is not built. The first section reads "HERO - PENDING UPDATED SPEC". The pack section is second. A scene-switcher spec is still to come.
+2. Catalogue is the four approved collections (Ram Niwas, Parvath Buti, Vrindavan Kunj, Kashi Ghat), not the three ingredient products in the original spec. One placeholder product per collection, two pack sizes.
+3. Public URLs are `/products`, `/products/[slug]` and `/collections/[slug]`, not `/shop`.
+4. The persistent call to action is "Shop Yatra" and it links to `/products`. There is no video section yet, so there is no separate video-section link.
+5. Approved SEO copy replaces the "{Page} | Yatra Incense (test run)" titles on Home, Ingredients, the four collections, the product template, Cart and Checkout. Other pages still use a PLACEHOLDER title because they are not in that copy.
+6. Cart and Checkout are `noindex, follow`, omitted from the sitemap, and not disallowed in robots.txt. Other pages are noindex unless `NEXT_PUBLIC_ALLOW_INDEX=true`.
+7. The moodboard cinnamon image is not in the site.
+8. The wordmark is the approved logo lockup (outlined Instrument Serif), not live HTML text.
+9. npm is used, not yarn. The storefront and backend are installed separately so React versions are not hoisted together. Storefront install needs `legacy-peer-deps` (see `.npmrc`).
+10. Docker is not available here. `infra/docker-compose.yml` is still the intended database path. Postgres 16.16 was installed with apt for a local check.
+11. Plain CSS tokens are used instead of the starter Tailwind palette.
+12. Stripe is documented only. The package is not installed.
