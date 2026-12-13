@@ -6,7 +6,7 @@ import { MotionToggle } from "@/components/ui/MotionToggle";
 
 export function Footer() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-glass-lock="css">
       <div className="container footer-grid">
         <div className="span-4 span-desktop-4">
           <Logo variant="stacked" tone="reversed" />

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { collections } from "@/content/catalogue";
+import { Glass } from "@/components/glass/Glass";
 import { Logo } from "@/components/ui/Logo";
 
 const LINKS = [
@@ -29,7 +30,7 @@ export function Header() {
   }, []);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-glass-lock="css">
       <div className="container">
         <div className="header-bar">
           <Link href="/" className="brand-lockup">
@@ -49,26 +50,37 @@ export function Header() {
             ))}
           </nav>
           <div className="header-tools">
-            <Link href="/cart" className="icon-button btn-secondary">
-              Cart <span aria-live="polite">{count}</span>
-            </Link>
-            <Link href="/products" className="btn btn-primary">
-              Shop Yatra
-            </Link>
-            <button
-              className="menu-button btn-secondary"
-              type="button"
-              aria-expanded={open}
-              aria-controls="mobile-nav"
-              onClick={() => setOpen((value) => !value)}
-            >
-              Menu
-            </button>
+            <Glass shape="rounded">
+              <Link href="/cart" className="icon-button btn-secondary">
+                Cart <span aria-live="polite">{count}</span>
+              </Link>
+            </Glass>
+            <Glass shape="pill" className="header-shop">
+              <Link href="/products" className="btn btn-primary">
+                Shop Yatra
+              </Link>
+            </Glass>
+            <Glass shape="rounded">
+              <button
+                className="menu-button btn-secondary"
+                type="button"
+                aria-expanded={open}
+                aria-controls="mobile-nav"
+                onClick={() => setOpen((value) => !value)}
+              >
+                Menu
+              </button>
+            </Glass>
           </div>
         </div>
         {open ? (
           <nav id="mobile-nav" className="nav-panel" aria-label="Mobile">
-            <Link href="/products">Products</Link>
+            <Link href="/products" onClick={() => setOpen(false)}>
+              Shop Yatra
+            </Link>
+            <Link href="/products" onClick={() => setOpen(false)}>
+              Products
+            </Link>
             <p className="nav-label">Collections</p>
             {collections.map((item) => (
               <Link key={item.slug} href={`/collections/${item.slug}`}>

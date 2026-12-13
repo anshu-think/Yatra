@@ -3,6 +3,7 @@ import { collections } from "@/content/catalogue";
 import { seo, SITE_NAME } from "@/content/seo";
 import { Hero } from "@/components/hero/Hero";
 import { openingStill } from "@/components/hero/hero.config";
+import { Glass } from "@/components/glass/Glass";
 import { MagnetButton } from "@/components/motion/MagnetButton";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { PackStage } from "@/components/pack/PackStage";
@@ -31,9 +32,15 @@ export default function HomePage() {
           <SectionHeading>The four collections</SectionHeading>
           <div className="grid" data-grid>
             {collections.map((collection) => (
-              <article
+              <Glass
                 key={collection.slug}
-                className="card span-4 span-tablet-4 span-desktop-3"
+                kind="card"
+                shape="card"
+                level="css"
+                className="span-4 span-tablet-4 span-desktop-3"
+              >
+              <article
+                className="card"
                 data-placeholder="true"
               >
                 <h3>{collection.name}</h3>
@@ -46,6 +53,7 @@ export default function HomePage() {
                   <Link href={`/products#${collection.slug}`}>View the group</Link>
                 </p>
               </article>
+              </Glass>
             ))}
           </div>
         </div>
@@ -66,9 +74,11 @@ export default function HomePage() {
             <p>PLACEHOLDER: ingredient photos to confirm.</p>
           </Placeholder>
           <p>
-            <Link className="btn btn-primary" href="/ingredients">
-              Ingredients
-            </Link>
+            <Glass shape="pill">
+              <Link className="btn btn-primary" href="/ingredients">
+                Ingredients
+              </Link>
+            </Glass>
           </p>
         </div>
       </section>
@@ -88,11 +98,11 @@ export default function HomePage() {
           <SectionHeading>PLACEHOLDER: no real reviews yet</SectionHeading>
         </div>
       </section>
-      <section className="section surface-dark">
+      <section className="section surface-dark" data-glass-lock="css">
         <div className="container">
           <SectionHeading>PLACEHOLDER: Ready when you are.</SectionHeading>
           <p>
-            <MagnetButton className="btn btn-inverted" href="/products">
+            <MagnetButton className="btn btn-inverted" href="/products" level="css">
               Shop Yatra
             </MagnetButton>
           </p>

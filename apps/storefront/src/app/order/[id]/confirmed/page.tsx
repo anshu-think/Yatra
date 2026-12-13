@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glass } from "@/components/glass/Glass";
 import { placeholderSeo } from "@/content/seo";
 import { Placeholder } from "@/components/ui/Placeholder";
 import { pageMetadata } from "@/lib/metadata";
@@ -30,9 +31,11 @@ export default async function ConfirmedPage({
         </Placeholder>
         <p>No payment was taken and no email was sent. This is a test order.</p>
         <p>
-          <Link className="btn btn-primary" href="/products">
-            Shop Yatra
-          </Link>
+          <Glass shape="pill">
+            <Link className="btn btn-primary" href="/products">
+              Shop Yatra
+            </Link>
+          </Glass>
         </p>
       </div>
     </article>

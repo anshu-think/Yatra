@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Glass } from "@/components/glass/Glass";
 import { catalogue } from "@/content/catalogue";
 import { placeholderSeo } from "@/content/seo";
 import { Placeholder } from "@/components/ui/Placeholder";
@@ -23,9 +24,11 @@ export default function ShippingPage() {
           <Link href="/legal#refunds">Refunds</Link>
         </p>
         <p>
-          <Link className="btn btn-primary" href="/products">
-            Shop Yatra
-          </Link>
+          <Glass shape="pill">
+            <Link className="btn btn-primary" href="/products">
+              Shop Yatra
+            </Link>
+          </Glass>
         </p>
       </div>
     </article>

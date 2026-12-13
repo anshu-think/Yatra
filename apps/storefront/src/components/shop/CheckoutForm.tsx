@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Glass } from "@/components/glass/Glass";
 import { INDIA_SUBDIVISIONS } from "@/lib/india";
 import { isEmail, isIndiaPhone, isPinCode } from "@/lib/validators";
 
@@ -85,9 +86,11 @@ export function CheckoutForm() {
           {error}
         </p>
       ) : null}
-      <button className="btn btn-primary" type="submit">
-        Place test order
-      </button>
+      <Glass shape="pill">
+        <button className="btn btn-primary" type="submit">
+          Place test order
+        </button>
+      </Glass>
     </form>
   );
 }
