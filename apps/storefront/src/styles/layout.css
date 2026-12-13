@@ -81,10 +81,12 @@
   color: var(--text-100);
 }
 
+/* The tagline is always Geist. Never Instrument Serif, including inside a heading. */
 .tagline {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
+  font-family: "Geist", system-ui, sans-serif;
+  font-style: normal;
   font-weight: 500;
+  font-size: var(--step--1);
   line-height: 1.5;
   color: var(--text-70);
   margin: 0;
@@ -175,6 +177,9 @@
 }
 
 .footer-tagline {
+  font-family: "Geist", system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 500;
   color: var(--text-on-dark-70);
 }
 

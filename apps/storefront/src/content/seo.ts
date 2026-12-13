@@ -4,7 +4,9 @@
  * Research-only keywords are intentionally not stored here.
  */
 
+/** Visible tagline and any share image that sets this sentence: Geist only, never Instrument Serif. */
 export const TAGLINE = "Begin your Yatra today";
+export const TAGLINE_FONT = "Geist";
 
 export const SITE_NAME = "Yatra Incense";
 
