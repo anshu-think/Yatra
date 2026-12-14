@@ -1,5 +1,49 @@
 # Lighthouse mobile
 
+## After the QA round 3 fixes
+
+Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
+|---|---|---|---|---|---|---|
+| Home `/` | 94 | 100 | 100 | 69 | 3.0 s | 70 ms |
+| Products `/products` | 94 | 100 | 100 | 69 | 3.1 s | 50 ms |
+| Product `/products/ram-niwas` | 94 | 100 | 100 | 69 | 3.1 s | 50 ms |
+| Story `/story` | 94 | 100 | 100 | 69 | 3.1 s | 10 ms |
+| Ingredients `/ingredients` | 99 | 100 | 100 | 69 | 2.1 s | 10 ms |
+
+Home desktop (desktop preset): 100 / 100 / 100 / 69, LCP 0.7 s, TBT 0 ms.
+
+The SEO score is 69 because the test run sends `noindex` unless `NEXT_PUBLIC_ALLOW_INDEX=true`.
+
+## After the QA round 2 fixes
+
+Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO. CSS glass is the default, and the page is not snapshotted.
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
+|---|---|---|---|---|---|---|
+| Home `/` | 93 | 100 | 100 | 69 | 3.2 s | 30 ms |
+| Products `/products` | 95 | 100 | 100 | 69 | 2.9 s | 60 ms |
+| Product `/products/ram-niwas` | 96 | 100 | 100 | 69 | 2.8 s | 60 ms |
+| Story `/story` | 96 | 100 | 100 | 69 | 2.8 s | 20 ms |
+
+Home desktop (desktop preset): 100 / 100 / 100 / 69, LCP 0.7 s, TBT 0 ms. The html2canvas long tasks are gone.
+
+The SEO score is 69 because the test run sends `noindex` unless `NEXT_PUBLIC_ALLOW_INDEX=true`.
+
+## After the sniff clips (PR #11)
+
+Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Home `/` | 92 | 100 | 100 | 69 |
+| Products `/products` | 94 | 100 | 100 | 69 |
+| Product `/products/ram-niwas` | 97 | 100 | 100 | 69 |
+| Story `/story` | 96 | 100 | 100 | 69 |
+
+Against PR #10 (89, 95, 93, 95), Home rose by 3, the product page by 4, and Story by 1. `/products` fell by 1. The clips are not fetched before the opening still has loaded.
+
 ## After liquid glass (PR #10)
 
 Mobile preset, `next start`, headless Chrome. Scores are performance / accessibility / best practices / SEO.

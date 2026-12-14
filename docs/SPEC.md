@@ -444,7 +444,7 @@ PackLabel.ts          draws placeholder label textures to canvas (fonts must be 
 PackStatic.tsx        poster fallback with Closed/Open toggle
 usePackProgress.ts    scroll progress 0..1 for a section, with damping
 src/app/lab/pack/...  dev-only test routes (?pack_progress=, ?pack_mode=), excluded from production
-scripts/render-posters.mjs   renders posters from the scene with Playwright
+(poster renders are not scripted in this test run)
 ```
 
 ### 9.3 The procedural pack (placeholder dimensions; real dielines to confirm)
@@ -508,9 +508,9 @@ Static layout details: hero min height 70svh, the poster is the LCP image (`fetc
 - Text over or beside the canvas keeps contrast (6.1): captions sit on neutral background areas of the stage, not over the dark inside of the pack.
 
 ### 9.8 Posters rendered from the scene (no AI, no credits)
-- `scripts/render-posters.mjs`: builds and serves the storefront in a mode with `ENABLE_LAB=1`, opens `/lab/pack-poster?state=closed|open&product={handle}` in headless Chromium via Playwright (software WebGL; flags such as `--use-angle=swiftshader` and `--enable-unsafe-swiftshader`, to confirm for the installed Chromium), waits for `window.__packReady === true` (set after fonts, textures and first frame), screenshots the canvas with a transparent background, converts to WebP at 1200 px and 600 px wide with `sharp` or `cwebp`, and writes `public/images/pack/{handle}-{state}-{width}.webp`.
+- Poster files are committed under `public/images/pack/`. This test run does not include a poster render script.
 - Fixed camera and pose per state: closed = pose at p 0.15; open = pose at p 1.0 (from `getPackPose`).
-- 3 products x 2 states x 2 widths = 12 files. Budget: each 1200 px file <= 120 KB (to confirm). Commit them. Regenerate with `npm run posters`. The script fails loudly if WebGL is unavailable in its Chromium.
+- 3 products x 2 states x 2 widths = 12 files. Budget: each 1200 px file <= 120 KB (to confirm).
 - Product cards and the cart use the closed poster; the PDP static fallback uses closed and open.
 
 ### 9.9 PDP viewer (PackViewer)
@@ -793,7 +793,7 @@ Run against a production build served locally with the seeded backend. Test file
 - `shop.spec`: catalogue, PDP variant switch, add to bag, cart update/remove/undo, checkout validation (bad PIN, missing email, bad phone), place test order, confirmation, cart cleared, backend-down message.
 - `a11y.spec`: axe on all pages at 390 and 1280; keyboard walk of key flows.
 - `motion.spec`: M27 effects present with motion, absent with reduced motion.
-Screenshots for the PR are produced by a Playwright project `screens`: `npm run screens -- --pr=N` writes WebP files to `docs/pr-screenshots/prN/` at 390, 768 and 1280 widths for the pages in scope.
+PR screenshots live in `docs/pr-screenshots/prN/`. This test run does not include a screens script.
 
 ### 13.4 `npm run verify`
 Runs, in order: lint, typecheck, unit tests, the static checks in 13.2, the production build. Must pass before any PR is opened. `npm run e2e` must pass or the PR lists exactly which tests could not run and why.

@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/site";
+import { allowIndex, siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
+  if (!allowIndex()) {
+    return {
+      rules: { userAgent: "*", disallow: "/" },
+    };
+  }
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
+    rules: { userAgent: "*", allow: "/" },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

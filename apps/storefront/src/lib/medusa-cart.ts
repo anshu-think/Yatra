@@ -1,6 +1,16 @@
 import { cookies } from "next/headers";
+import { DEMO_BANNER, medusaConfig, medusaFetch } from "@/lib/medusa-store";
 
-const CART_COOKIE = "yatra_medusa_cart";
+export const MEDUSA_CART_COOKIE = "yatra_medusa_cart";
+
+export function cartCookieOptions() {
+  return {
+    httpOnly: true as const,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+  };
+}
 
 type CartView = {
   lines: {
@@ -23,29 +33,32 @@ type CartView = {
  * Stripe is not called. See docs/PAYMENTS.md.
  */
 async function storeFetch(path: string, init?: RequestInit) {
-  const base = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000";
-  const key = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
-  if (!key) return null;
-  const response = await fetch(`${base}${path}`, {
-    ...init,
-    headers: {
-      "content-type": "application/json",
-      "x-publishable-api-key": key,
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  });
-  if (!response.ok) return null;
-  return response.json();
+  const result = await medusaFetch(path, init);
+  if (!result.ok) return result;
+  return { ok: true as const, body: result.body as Record<string, any> };
+}
+
+export async function shopMode(): Promise<"demo" | "live"> {
+  const config = medusaConfig();
+  if (!config) return "demo";
+  try {
+    const response = await fetch(`${config.url}/health`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok ? "live" : "demo";
+  } catch {
+    return "demo";
+  }
 }
 
 export async function readMedusaCart(): Promise<CartView | null> {
   const jar = await cookies();
-  const cartId = jar.get(CART_COOKIE)?.value;
+  const cartId = jar.get(MEDUSA_CART_COOKIE)?.value;
   if (!cartId) return null;
-  const body = await storeFetch(`/store/carts/${cartId}`);
-  if (!body?.cart) return null;
-  return mapCart(body.cart);
+  const result = await storeFetch(`/store/carts/${cartId}`);
+  if (!result.ok || !result.body.cart) return null;
+  return mapCart(result.body.cart);
 }
 
 export async function addMedusaLine(input: {
@@ -54,20 +67,19 @@ export async function addMedusaLine(input: {
   quantity: number;
   title: string;
   variantTitle: string;
-}): Promise<{ ok: true; cart: CartView } | { ok: false; notice: string }> {
-  const key = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
-  if (!key) {
-    return {
-      ok: false,
-      notice: "PLACEHOLDER: the shop cannot be reached right now.",
-    };
+}): Promise<{ ok: true; cart: CartView } | { ok: false; demo?: boolean; notice: string }> {
+  if (!medusaConfig()) {
+    return { ok: false, demo: true, notice: DEMO_BANNER };
   }
   try {
     const jar = await cookies();
-    let cartId = jar.get(CART_COOKIE)?.value;
+    let cartId = jar.get(MEDUSA_CART_COOKIE)?.value;
     if (!cartId) {
       const region = await storeFetch("/store/regions");
-      const regionId = region?.regions?.[0]?.id;
+      if (!region.ok) {
+        return { ok: false, demo: region.demo, notice: DEMO_BANNER };
+      }
+      const regionId = region.body.regions?.[0]?.id;
       if (!regionId) {
         return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
       }
@@ -75,14 +87,20 @@ export async function addMedusaLine(input: {
         method: "POST",
         body: JSON.stringify({ region_id: regionId }),
       });
-      cartId = created?.cart?.id;
+      if (!created.ok) {
+        return { ok: false, demo: created.demo, notice: DEMO_BANNER };
+      }
+      cartId = created.body.cart?.id;
       if (!cartId) {
         return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
       }
-      jar.set(CART_COOKIE, cartId, { httpOnly: true, sameSite: "lax", path: "/" });
+      jar.set(MEDUSA_CART_COOKIE, cartId, cartCookieOptions());
     }
-    const products = await storeFetch(`/store/products?handle=${input.handle}`);
-    const variant = products?.products?.[0]?.variants?.find(
+    const products = await storeFetch(`/store/products?handle=${encodeURIComponent(input.handle)}`);
+    if (!products.ok) {
+      return { ok: false, demo: products.demo, notice: DEMO_BANNER };
+    }
+    const variant = products.body.products?.[0]?.variants?.find(
       (item: { sku?: string; id: string }) => item.sku === input.sku
     );
     if (!variant) {
@@ -92,12 +110,16 @@ export async function addMedusaLine(input: {
       method: "POST",
       body: JSON.stringify({ variant_id: variant.id, quantity: input.quantity }),
     });
-    if (!updated?.cart) {
-      return { ok: false, notice: "Error: the test cart did not accept the line." };
+    if (!updated.ok || !updated.body.cart) {
+      return {
+        ok: false,
+        demo: updated.ok ? false : updated.demo,
+        notice: updated.ok ? "Error: the test cart did not accept the line." : DEMO_BANNER,
+      };
     }
-    return { ok: true, cart: mapCart(updated.cart) };
+    return { ok: true, cart: mapCart(updated.body.cart) };
   } catch {
-    return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
+    return { ok: false, demo: true, notice: DEMO_BANNER };
   }
 }
 

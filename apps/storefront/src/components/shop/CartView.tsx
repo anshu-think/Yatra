@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Glass } from "@/components/glass/Glass";
+import { OrderSummary } from "@/components/shop/OrderSummary";
 import { Price } from "@/components/ui/Price";
+import { DEMO_BANNER } from "@/lib/medusa-store";
 
 type Line = {
   sku: string;
@@ -14,18 +18,31 @@ type Line = {
 export function CartView() {
   const [lines, setLines] = useState<Line[]>([]);
   const [notice, setNotice] = useState("");
+  const [demo, setDemo] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/cart")
       .then((response) => response.json())
-      .then((body: { lines?: Line[]; notice?: string }) => {
+      .then((body: { lines?: Line[]; notice?: string; demo?: boolean }) => {
         setLines(body.lines ?? []);
+        setDemo(Boolean(body.demo));
         setNotice(body.notice ?? "");
       })
-      .catch(() => setNotice("PLACEHOLDER: the shop cannot be reached right now."));
+      .catch(() => {
+        setDemo(true);
+        setNotice(DEMO_BANNER);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
-  const subtotal = lines.reduce((sum, line) => sum + line.priceInr * line.quantity, 0);
+  if (loading) {
+    return <p>Loading your cart.</p>;
+  }
+
+  if (demo) {
+    return <p role="status">{notice}</p>;
+  }
 
   if (!lines.length) {
     return (
@@ -46,10 +63,15 @@ export function CartView() {
           </li>
         ))}
       </ul>
+      <OrderSummary lines={lines} />
+      <p>PLACEHOLDER: tax handling to confirm. No tax is added in this test run.</p>
       <p>
-        Subtotal <Price amount={subtotal} />
+        <Glass shape="pill">
+          <Link className="btn btn-primary" href="/checkout">
+            Checkout
+          </Link>
+        </Glass>
       </p>
-      <p>PLACEHOLDER: tax handling to confirm.</p>
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
 } from "@medusajs/medusa/core-flows";
 
 type Catalogue = {
+  shipping: { name: string; priceInr: number };
   collections: {
     slug: string;
     name: string;
@@ -154,19 +155,22 @@ export default async function seed({ container }: ExecArgs) {
   await createShippingOptionsWorkflow(container).run({
     input: [
       {
-        name: "PLACEHOLDER Standard delivery",
+        name: "Standard delivery (placeholder, to confirm)",
         price_type: "flat",
         provider_id: "manual_manual",
         service_zone_id: fulfillmentSet.service_zones[0].id,
         shipping_profile_id: shippingProfileId,
         type: {
-          label: "PLACEHOLDER Standard",
+          label: "Standard delivery (placeholder, to confirm)",
           description: "PLACEHOLDER flat rate",
           code: "placeholder-standard",
         },
         prices: [
-          { currency_code: "inr", amount: 50 },
-          { region_id: region.id, amount: 50 },
+          {
+            currency_code: "inr",
+            region_id: region.id,
+            amount: catalogue.shipping.priceInr,
+          },
         ],
         rules: [
           { attribute: "enabled_in_store", value: "true", operator: "eq" },

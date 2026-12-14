@@ -5,7 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   EXPLORE_HREF,
   HERO_SCENES,
+  clipSources,
   heroTiming,
+  pickClipFile,
+  posterSrc,
   sceneById,
   type SceneId,
 } from "./hero.config";
@@ -21,11 +24,14 @@ export function Hero() {
   const [phase, setPhase] = useState<"still" | "clip" | "crossfade">("still");
   const [reduce, setReduce] = useState(false);
   const [announce, setAnnounce] = useState("");
+  const [wide, setWide] = useState(false);
   const busy = phase !== "still";
   const timers = useRef<number[]>([]);
   const root = useRef<HTMLElement>(null);
   const forwardControl = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const endState = useRef(false);
+  const clipTarget = useRef<SceneId | null>(null);
+  const fadeLock = useRef(false);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -46,6 +52,8 @@ export function Hero() {
   }, []);
 
   const finish = useCallback((next: SceneId) => {
+    fadeLock.current = false;
+    clipTarget.current = null;
     setCurrent(next);
     setIncoming(null);
     setPhase("still");
@@ -60,6 +68,9 @@ export function Hero() {
 
   const beginCrossfade = useCallback(
     (next: SceneId) => {
+      if (fadeLock.current) return;
+      fadeLock.current = true;
+      clearTimers();
       const duration = reduce ? heroTiming.reducedCrossfadeMs : heroTiming.crossfadeMs;
       setIncoming(next);
       setPhase("crossfade");
@@ -73,6 +84,15 @@ export function Hero() {
     [finish, reduce]
   );
 
+  const armClipFallback = useCallback(
+    (next: SceneId, ms: number) => {
+      clearTimers();
+      const id = window.setTimeout(() => beginCrossfade(next), ms);
+      timers.current.push(id);
+    },
+    [beginCrossfade]
+  );
+
   const go = useCallback(
     (direction: "forward" | "back", target?: SceneId) => {
       if (busy) return;
@@ -80,52 +100,106 @@ export function Hero() {
       if (!next) return;
       clearTimers();
       const scene = sceneById(current);
-      if (direction === "back" || reduce) {
+      if (direction === "back" || reduce || !hasClip(scene)) {
         beginCrossfade(next);
         return;
       }
+      clipTarget.current = next;
       setPhase("clip");
-      const id = window.setTimeout(() => beginCrossfade(next), heroTiming.clipDurationMs);
-      timers.current.push(id);
-      if (!hasClip(scene)) return;
+      armClipFallback(next, scene.clip.durationMs);
     },
-    [beginCrossfade, busy, current, reduce]
+    [armClipFallback, beginCrossfade, busy, current, reduce]
   );
 
+  const onClipMetadata = (event: React.SyntheticEvent<HTMLVideoElement>) => {
+    const next = clipTarget.current;
+    if (!next || fadeLock.current) return;
+    const seconds = event.currentTarget.duration;
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
+    const remain = Math.max(0, seconds - event.currentTarget.currentTime);
+    armClipFallback(next, Math.round(remain * 1000));
+  };
+
+  const onClipEnded = () => {
+    const next = clipTarget.current;
+    if (!next) return;
+    beginCrossfade(next);
+  };
+
   useEffect(() => {
-    const scene = sceneById(current);
+    if (phase !== "clip") return;
+    const video = root.current?.querySelector("video");
+    if (!video) return;
+    const start = () => {
+      void video.play().catch(() => undefined);
+    };
+    if (video.readyState >= 2) start();
+    else video.addEventListener("canplay", start, { once: true });
+    return () => video.removeEventListener("canplay", start);
+  }, [phase]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const sync = () => setWide(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const reduceNow =
+      reduce ||
+      readReduceMotion() ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (phase !== "still" || reduceNow) return;
+    let cancelled = false;
+    const videos: HTMLVideoElement[] = [];
     const following = nextScene(current);
-    const preload: HTMLElement[] = [];
-    if (scene.clipMp4 || scene.clipWebm) {
+
+    const preloadFile = (file: string) => {
       const video = document.createElement("video");
       video.preload = "auto";
       video.muted = true;
-      if (scene.clipWebm) {
-        const source = document.createElement("source");
-        source.src = scene.clipWebm;
-        source.type = "video/webm";
-        video.appendChild(source);
-      }
-      if (scene.clipMp4) {
-        const source = document.createElement("source");
-        source.src = scene.clipMp4;
-        source.type = "video/mp4";
-        video.appendChild(source);
-      }
+      video.playsInline = true;
+      video.src = file;
       video.load();
-      preload.push(video);
-    }
-    if (following) {
+      videos.push(video);
+    };
+
+    const preloadClips = () => {
+      if (cancelled) return;
+      preloadFile(pickClipFile(sceneById(current).clip));
+      if (!following) return;
       const next = sceneById(following);
       const image = new Image();
-      image.sizes = "100vw";
-      image.srcset = next.still.avif;
       image.src = next.still.preloadSrc;
-    }
-    return () => {
-      preload.forEach((node) => node.remove());
+      preloadFile(pickClipFile(next.clip));
     };
-  }, [current]);
+
+    if (current === "opening") {
+      const plate = root.current?.querySelector("img");
+      if (plate && plate.complete && plate.naturalWidth > 0) {
+        const id = window.setTimeout(preloadClips, 0);
+        return () => {
+          cancelled = true;
+          window.clearTimeout(id);
+          videos.forEach((node) => node.remove());
+        };
+      }
+      plate?.addEventListener("load", preloadClips, { once: true });
+      return () => {
+        cancelled = true;
+        plate?.removeEventListener("load", preloadClips);
+        videos.forEach((node) => node.remove());
+      };
+    }
+
+    preloadClips();
+    return () => {
+      cancelled = true;
+      videos.forEach((node) => node.remove());
+    };
+  }, [current, phase, reduce]);
 
   function onKey(event: React.KeyboardEvent) {
     if (event.key === "ArrowRight") {
@@ -170,15 +244,20 @@ export function Hero() {
             muted
             playsInline
             autoPlay
-            poster={scene.still.src}
-            onError={() => beginCrossfade(nextScene(current) ?? current)}
+            preload="none"
+            poster={posterSrc(scene.still, wide)}
+            onLoadedMetadata={onClipMetadata}
+            onEnded={onClipEnded}
+            onError={(event) => {
+              if (event.target !== event.currentTarget) return;
+              const next = clipTarget.current;
+              if (next) beginCrossfade(next);
+            }}
           >
-            {scene.clipWebm ? <source src={scene.clipWebm} type="video/webm" /> : null}
-            {scene.clipMp4 ? <source src={scene.clipMp4} type="video/mp4" /> : null}
+            {clipSources(scene.clip).map((source) => (
+              <source key={source.src} src={source.src} type={source.type} media={source.media} />
+            ))}
           </video>
-        ) : null}
-        {phase === "clip" && !hasClip(scene) ? (
-          <p className="hero-clip-placeholder">PLACEHOLDER clip</p>
         ) : null}
         <p className="hero-chip">{shown.chip}</p>
         {shown.notes ? <p className="hero-notes">{shown.notes}</p> : null}
@@ -278,20 +357,17 @@ function Plate({
       data-scene={sceneId}
       aria-hidden={entering ? true : undefined}
     >
-      <picture>
-        <source type="image/avif" srcSet={scene.still.avif} sizes="100vw" />
-        <source type="image/webp" srcSet={scene.still.webp} sizes="100vw" />
-        <img
-          src={scene.still.src}
-          alt={scene.still.alt}
-          width={scene.still.width}
-          height={scene.still.height}
-          sizes="100vw"
-          fetchPriority={priority ? "high" : "auto"}
-          loading="eager"
-          decoding="async"
-        />
-      </picture>
+      <img
+        src={scene.still.preloadSrc}
+        srcSet={scene.still.avif}
+        alt={scene.still.alt}
+        width={scene.still.width}
+        height={scene.still.height}
+        sizes="100vw"
+        fetchPriority={priority ? "high" : "auto"}
+        loading="eager"
+        decoding="async"
+      />
     </div>
   );
 }

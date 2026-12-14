@@ -7,9 +7,17 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd());
  * Medusa itself. Do not add Stripe here until a later phase.
  * The insertion point is documented in docs/PAYMENTS.md.
  */
+const databaseDriverOptions = process.env.DATABASE_URL?.includes("sslmode=")
+  ? { connection: { ssl: { rejectUnauthorized: false } } }
+  : null;
+
 module.exports = defineConfig({
+  admin: {
+    disable: process.env.NODE_ENV === "production",
+  },
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    ...(databaseDriverOptions ? { databaseDriverOptions } : {}),
     http: {
       storeCors: process.env.STORE_CORS,
       adminCors: process.env.ADMIN_CORS,

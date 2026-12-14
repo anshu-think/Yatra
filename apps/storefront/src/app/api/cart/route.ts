@@ -1,36 +1,27 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { productBySlug } from "@/content/catalogue";
-import { addMedusaLine, readMedusaCart } from "@/lib/medusa-cart";
-
-type Line = { sku: string; handle: string; title: string; variant: string; priceInr: number; quantity: number };
-
-const COOKIE = "yatra_cart";
-
-async function readLocal(): Promise<Line[]> {
-  const jar = await cookies();
-  const raw = jar.get(COOKIE)?.value;
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw) as Line[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+import { DEMO_BANNER } from "@/lib/medusa-store";
+import { addMedusaLine, readMedusaCart, shopMode } from "@/lib/medusa-cart";
 
 export async function GET() {
+  if ((await shopMode()) === "demo") {
+    return NextResponse.json({
+      lines: [],
+      count: 0,
+      demo: true,
+      source: "demo",
+      notice: DEMO_BANNER,
+    });
+  }
   const medusa = await readMedusaCart();
   if (medusa) {
     return NextResponse.json(medusa);
   }
-  const lines = await readLocal();
-  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   return NextResponse.json({
-    lines,
-    count,
-    source: "local-placeholder",
-    notice: "PLACEHOLDER: the shop cannot be reached right now.",
+    lines: [],
+    count: 0,
+    source: "medusa",
+    notice: "",
   });
 }
 
@@ -55,30 +46,8 @@ export async function POST(request: Request) {
   if (medusa.ok) {
     return NextResponse.json(medusa.cart);
   }
-
-  const lines = await readLocal();
-  const existing = lines.find((line) => line.sku === sku);
-  if (existing) existing.quantity = Math.min(10, existing.quantity + quantity);
-  else {
-    lines.push({
-      sku,
-      handle,
-      title: found.product.title,
-      variant: variant.title,
-      priceInr: variant.priceInr,
-      quantity,
-    });
+  if (medusa.demo) {
+    return NextResponse.json({ error: DEMO_BANNER, demo: true }, { status: 503 });
   }
-  const response = NextResponse.json({
-    lines,
-    count: lines.reduce((sum, line) => sum + line.quantity, 0),
-    source: "local-placeholder",
-    notice: medusa.notice,
-  });
-  response.cookies.set(COOKIE, JSON.stringify(lines), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-  });
-  return response;
+  return NextResponse.json({ error: medusa.notice }, { status: 400 });
 }

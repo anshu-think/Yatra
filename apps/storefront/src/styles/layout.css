@@ -179,6 +179,12 @@
   padding-bottom: var(--space-3);
 }
 
+.nav-panel a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
 .nav-panel a,
 .nav-desktop a {
   font-weight: 500;

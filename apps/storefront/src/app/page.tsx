@@ -2,7 +2,6 @@ import Link from "next/link";
 import { collections } from "@/content/catalogue";
 import { seo, SITE_NAME } from "@/content/seo";
 import { Hero } from "@/components/hero/Hero";
-import { openingStill } from "@/components/hero/hero.config";
 import { Glass } from "@/components/glass/Glass";
 import { MagnetButton } from "@/components/motion/MagnetButton";
 import { SectionHeading } from "@/components/motion/SectionHeading";
@@ -16,15 +15,6 @@ export const metadata = pageMetadata(seo.home, "/");
 export default function HomePage() {
   return (
     <>
-      <link
-        rel="preload"
-        as="image"
-        href={openingStill.preloadSrc}
-        imageSrcSet={openingStill.avif}
-        imageSizes="100vw"
-        type="image/avif"
-        fetchPriority="high"
-      />
       <Hero />
       <section className="section" aria-labelledby="home-title">
         <div className="container">

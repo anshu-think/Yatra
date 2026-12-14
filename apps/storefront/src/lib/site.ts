@@ -19,6 +19,11 @@ export function allowIndex() {
   return process.env.NEXT_PUBLIC_ALLOW_INDEX === "true";
 }
 
+/** Response header matching robots.txt and the meta robots tag. */
+export function robotsTagValue(): "noindex, nofollow" | null {
+  return allowIndex() ? null : "noindex, nofollow";
+}
+
 export function robotsFor(entry: { robots?: "noindex-follow" }) {
   if (entry.robots === "noindex-follow") {
     return { index: false, follow: true };

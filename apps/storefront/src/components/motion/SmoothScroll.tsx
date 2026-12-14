@@ -38,6 +38,7 @@ export function SmoothScroll() {
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
   const seen = useRef(false);
+  const restoring = useRef(false);
 
   useEffect(() => {
     const reduced = () =>
@@ -80,13 +81,43 @@ export function SmoothScroll() {
       const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!target) return;
       event.preventDefault();
+      const previous = history.state && typeof history.state === "object" ? history.state : {};
+      history.replaceState({ ...previous, yatraScroll: window.scrollY }, "");
+      history.pushState({}, "", `${url.pathname}${url.search}${url.hash}`);
       const run = () => placeHashTarget(target, lenisRef.current);
       run();
       requestAnimationFrame(run);
-      history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    };
+    const onHash = () => {
+      if (restoring.current) return;
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) return;
+      const target = document.getElementById(decodeURIComponent(hash));
+      if (!target) return;
+      placeHashTarget(target, lenisRef.current);
+      requestAnimationFrame(() => placeHashTarget(target, lenisRef.current));
+    };
+    const onPop = () => {
+      restoring.current = true;
+      const y =
+        history.state && typeof history.state === "object" ? history.state.yatraScroll : undefined;
+      if (typeof y === "number") {
+        const lenis = lenisRef.current;
+        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        else window.scrollTo({ top: y, behavior: "auto" });
+      }
+      window.setTimeout(() => {
+        restoring.current = false;
+      }, 50);
     };
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onPop);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("popstate", onPop);
+    };
   }, []);
 
   useEffect(() => {
