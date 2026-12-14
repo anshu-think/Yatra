@@ -5,18 +5,27 @@ import { Glass } from "@/components/glass/Glass";
 import { OrderSummary } from "@/components/shop/OrderSummary";
 import { INDIA_SUBDIVISIONS } from "@/lib/india";
 import { isEmail, isIndiaPhone, isPinCode } from "@/lib/validators";
+import { DEMO_BANNER } from "@/lib/medusa-store";
 
 type Line = { priceInr: number; quantity: number };
 
 export function CheckoutForm() {
   const [error, setError] = useState("");
+  const [demo, setDemo] = useState(false);
   const [lines, setLines] = useState<Line[]>([]);
 
   useEffect(() => {
     fetch("/api/cart")
       .then((response) => response.json())
-      .then((body: { lines?: Line[] }) => setLines(body.lines ?? []))
-      .catch(() => setLines([]));
+      .then((body: { lines?: Line[]; demo?: boolean; notice?: string }) => {
+        setLines(body.lines ?? []);
+        setDemo(Boolean(body.demo));
+        if (body.demo && body.notice) setError(body.notice);
+      })
+      .catch(() => {
+        setDemo(true);
+        setError(DEMO_BANNER);
+      });
   }, []);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -62,6 +71,10 @@ export function CheckoutForm() {
       return;
     }
     window.location.assign(`/order/${payload.id}/confirmed`);
+  }
+
+  if (demo) {
+    return <p role="status">{error || DEMO_BANNER}</p>;
   }
 
   return (

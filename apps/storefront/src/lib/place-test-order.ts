@@ -15,24 +15,15 @@ type Cart = {
   shipping_methods?: { id?: string }[];
 };
 
+import { DEMO_BANNER, medusaFetch } from "@/lib/medusa-store";
+
 async function medusa(path: string, init?: RequestInit) {
-  const base = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000";
-  const key = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
-  if (!key) return null;
-  const response = await fetch(`${base}${path}`, {
-    ...init,
-    headers: {
-      "content-type": "application/json",
-      "x-publishable-api-key": key,
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text.slice(0, 300));
+  const result = await medusaFetch(path, init);
+  if (!result.ok) {
+    if (result.demo) return { demo: true as const };
+    throw new Error(`Medusa ${result.status}`);
   }
-  return response.json();
+  return result.body as Record<string, any>;
 }
 
 /**
@@ -41,8 +32,8 @@ async function medusa(path: string, init?: RequestInit) {
  */
 export async function placeTestOrder(input: Address & { cartId: string }) {
   const current = await medusa(`/store/carts/${input.cartId}`);
-  if (!current) {
-    return { ok: false as const, notice: "PLACEHOLDER: the shop cannot be reached right now." };
+  if ("demo" in current) {
+    return { ok: false as const, notice: DEMO_BANNER };
   }
   const cart = current.cart as Cart | undefined;
   const units = (cart?.items ?? []).reduce((sum, item) => sum + Number(item.quantity ?? 0), 0);
@@ -50,7 +41,10 @@ export async function placeTestOrder(input: Address & { cartId: string }) {
     return { ok: false as const, notice: "Error: your cart is empty." };
   }
   const regions = await medusa("/store/regions?fields=*payment_providers");
-  const region = regions?.regions?.[0];
+  if ("demo" in regions) {
+    return { ok: false as const, notice: DEMO_BANNER };
+  }
+  const region = regions.regions?.[0];
   const provider = region?.payment_providers?.find(
     (item: { id: string }) => item.id === "pp_system_default"
   );
@@ -76,7 +70,10 @@ export async function placeTestOrder(input: Address & { cartId: string }) {
   });
   if (!cart.shipping_methods?.length) {
     const options = await medusa(`/store/shipping-options?cart_id=${input.cartId}`);
-    const optionId = options?.shipping_options?.[0]?.id;
+    if ("demo" in options) {
+      return { ok: false as const, notice: DEMO_BANNER };
+    }
+    const optionId = options.shipping_options?.[0]?.id;
     if (!optionId) {
       return { ok: false as const, notice: "Error: no placeholder delivery option." };
     }
@@ -89,11 +86,17 @@ export async function placeTestOrder(input: Address & { cartId: string }) {
     method: "POST",
     body: JSON.stringify({ cart_id: input.cartId }),
   });
+  if ("demo" in collection) {
+    return { ok: false as const, notice: DEMO_BANNER };
+  }
   await medusa(`/store/payment-collections/${collection.payment_collection.id}/payment-sessions`, {
     method: "POST",
     body: JSON.stringify({ provider_id: "pp_system_default" }),
   });
   const done = await medusa(`/store/carts/${input.cartId}/complete`, { method: "POST", body: "{}" });
+  if ("demo" in done) {
+    return { ok: false as const, notice: DEMO_BANNER };
+  }
   const order = done.order;
   return {
     ok: true as const,
