@@ -3,7 +3,7 @@ import { Glass } from "@/components/glass/Glass";
 import { Price } from "@/components/ui/Price";
 import { placeholderSeo } from "@/content/seo";
 import { pageMetadata } from "@/lib/metadata";
-import { readOrder } from "@/lib/order-receipt";
+import { confirmationHeading, readOrder } from "@/lib/order-receipt";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export default async function ConfirmedPage({
   return (
     <article className="section">
       <div className="container">
-        <h1>Test order placed</h1>
+        <h1>{confirmationHeading(result.status)}</h1>
         {result.status === "ok" ? (
           <>
             <p>Order {result.receipt.displayId}</p>

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { placeholderSeo, productSeo, seo, TAGLINE } from "@/content/seo";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/metadata";
-import { publicPath } from "@/lib/site";
+import { publicPath, robotsTagValue } from "@/lib/site";
 import { formatInr } from "@/lib/format-inr";
 import { innerRadius } from "@/lib/inner-radius";
 import { INDIA_SUBDIVISIONS } from "@/lib/india";
@@ -36,6 +36,16 @@ describe("approved SEO copy", () => {
     const source = readFileSync(new URL("../content/seo.ts", import.meta.url), "utf8");
     expect(source.toLowerCase()).not.toContain("non-toxic");
     expect(source.toLowerCase()).not.toContain("natural agarbatti");
+  });
+
+  it("sends noindex unless indexing is explicitly allowed", () => {
+    const previous = process.env.NEXT_PUBLIC_ALLOW_INDEX;
+    delete process.env.NEXT_PUBLIC_ALLOW_INDEX;
+    expect(robotsTagValue()).toBe("noindex, nofollow");
+    process.env.NEXT_PUBLIC_ALLOW_INDEX = "true";
+    expect(robotsTagValue()).toBeNull();
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_ALLOW_INDEX;
+    else process.env.NEXT_PUBLIC_ALLOW_INDEX = previous;
   });
 
   it("uses the approved tagline", () => {

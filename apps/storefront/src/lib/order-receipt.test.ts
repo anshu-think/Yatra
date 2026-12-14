@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { receiptFromOrder } from "./order-receipt";
+import { confirmationHeading, receiptFromOrder } from "./order-receipt";
 
 describe("order receipt", () => {
   it("reads lines, delivery, tax and the total from a Medusa order", () => {
@@ -40,5 +40,11 @@ describe("order receipt", () => {
   it("treats a missing order as not found", () => {
     expect(receiptFromOrder(null)).toBeNull();
     expect(receiptFromOrder({})).toBeNull();
+  });
+
+  it("uses a heading that matches whether the order loaded", () => {
+    expect(confirmationHeading("ok")).toBe("Test order placed");
+    expect(confirmationHeading("missing")).toBe("Order not found");
+    expect(confirmationHeading("unavailable")).toBe("We can't load this order right now");
   });
 });

@@ -69,6 +69,12 @@ export function receiptFromOrder(order: RawOrder | null | undefined): OrderRecei
   };
 }
 
+export function confirmationHeading(status: "ok" | "missing" | "unavailable") {
+  if (status === "ok") return "Test order placed";
+  if (status === "missing") return "Order not found";
+  return "We can't load this order right now";
+}
+
 export async function readOrder(id: string): Promise<
   | { status: "ok"; receipt: OrderReceipt }
   | { status: "missing" }

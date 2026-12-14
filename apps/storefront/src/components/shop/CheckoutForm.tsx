@@ -65,8 +65,13 @@ export function CheckoutForm() {
         name: String(data.get("name") ?? "PLACEHOLDER Buyer"),
       }),
     });
-    const payload = (await response.json()) as { error?: string; id?: string };
+    const payload = (await response.json()) as { error?: string; id?: string; demo?: boolean };
     if (!response.ok || !payload.id) {
+      if (payload.demo || payload.error === DEMO_BANNER) {
+        setDemo(true);
+        setError(DEMO_BANNER);
+        return;
+      }
       setError(payload.error || "Error: the test order was not placed.");
       return;
     }
