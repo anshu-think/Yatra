@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OrderSummary } from "@/components/shop/OrderSummary";
 import { Price } from "@/components/ui/Price";
 
 type Line = {
@@ -14,6 +15,7 @@ type Line = {
 export function CartView() {
   const [lines, setLines] = useState<Line[]>([]);
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch("/api/cart")
@@ -22,10 +24,13 @@ export function CartView() {
         setLines(body.lines ?? []);
         setNotice(body.notice ?? "");
       })
-      .catch(() => setNotice("PLACEHOLDER: the shop cannot be reached right now."));
+      .catch(() => setNotice("PLACEHOLDER: the shop cannot be reached right now."))
+      .finally(() => setLoading(false));
   }, []);
 
-  const subtotal = lines.reduce((sum, line) => sum + line.priceInr * line.quantity, 0);
+  if (loading) {
+    return <p>Loading your cart.</p>;
+  }
 
   if (!lines.length) {
     return (
@@ -46,10 +51,8 @@ export function CartView() {
           </li>
         ))}
       </ul>
-      <p>
-        Subtotal <Price amount={subtotal} />
-      </p>
-      <p>PLACEHOLDER: tax handling to confirm.</p>
+      <OrderSummary lines={lines} />
+      <p>PLACEHOLDER: tax handling to confirm. No tax is added in this test run.</p>
     </div>
   );
 }

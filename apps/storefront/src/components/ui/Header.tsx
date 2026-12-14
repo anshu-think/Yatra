@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { collections } from "@/content/catalogue";
 import { Glass } from "@/components/glass/Glass";
 import { Logo } from "@/components/ui/Logo";
@@ -16,6 +16,18 @@ const LINKS = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(0);
+  const menuRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      menuRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const load = () => {
@@ -62,6 +74,7 @@ export function Header() {
             </Glass>
             <Glass shape="rounded">
               <button
+                ref={menuRef}
                 className="menu-button btn-secondary"
                 type="button"
                 aria-expanded={open}

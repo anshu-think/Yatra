@@ -8,6 +8,13 @@ type Address = {
   name: string;
 };
 
+type CartItem = { quantity?: number };
+type Cart = {
+  id: string;
+  items?: CartItem[];
+  shipping_methods?: { id?: string }[];
+};
+
 async function medusa(path: string, init?: RequestInit) {
   const base = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000";
   const key = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY;
@@ -28,37 +35,30 @@ async function medusa(path: string, init?: RequestInit) {
   return response.json();
 }
 
-/** Completes one cart with pp_system_default. Amounts are major-unit rupees. */
-export async function placeTestOrder(input: Address) {
-  const regions = await medusa("/store/regions?fields=*payment_providers");
-  if (!regions) {
+/**
+ * Completes the shopper's cart with pp_system_default.
+ * Does not add a product. Amounts are major-unit rupees.
+ */
+export async function placeTestOrder(input: Address & { cartId: string }) {
+  const current = await medusa(`/store/carts/${input.cartId}`);
+  if (!current) {
     return { ok: false as const, notice: "PLACEHOLDER: the shop cannot be reached right now." };
   }
-  const region = regions.regions?.[0];
+  const cart = current.cart as Cart | undefined;
+  const units = (cart?.items ?? []).reduce((sum, item) => sum + Number(item.quantity ?? 0), 0);
+  if (!cart || units < 1) {
+    return { ok: false as const, notice: "Error: your cart is empty." };
+  }
+  const regions = await medusa("/store/regions?fields=*payment_providers");
+  const region = regions?.regions?.[0];
   const provider = region?.payment_providers?.find(
     (item: { id: string }) => item.id === "pp_system_default"
   );
   if (!provider) {
     return { ok: false as const, notice: "Error: the manual payment provider is not on the India region." };
   }
-  const products = await medusa(
-    `/store/products?region_id=${region.id}&limit=1&fields=*variants.calculated_price`
-  );
-  const variant = products.products?.[0]?.variants?.[0];
-  if (!variant) {
-    return { ok: false as const, notice: "Error: no placeholder product is published." };
-  }
-  const created = await medusa("/store/carts", {
-    method: "POST",
-    body: JSON.stringify({ region_id: region.id }),
-  });
-  const cartId = created.cart.id as string;
-  await medusa(`/store/carts/${cartId}/line-items`, {
-    method: "POST",
-    body: JSON.stringify({ variant_id: variant.id, quantity: 1 }),
-  });
   const [first, ...rest] = input.name.trim().split(" ");
-  await medusa(`/store/carts/${cartId}`, {
+  await medusa(`/store/carts/${input.cartId}`, {
     method: "POST",
     body: JSON.stringify({
       email: input.email,
@@ -74,24 +74,26 @@ export async function placeTestOrder(input: Address) {
       },
     }),
   });
-  const options = await medusa(`/store/shipping-options?cart_id=${cartId}`);
-  const optionId = options.shipping_options?.[0]?.id;
-  if (!optionId) {
-    return { ok: false as const, notice: "Error: no placeholder delivery option." };
+  if (!cart.shipping_methods?.length) {
+    const options = await medusa(`/store/shipping-options?cart_id=${input.cartId}`);
+    const optionId = options?.shipping_options?.[0]?.id;
+    if (!optionId) {
+      return { ok: false as const, notice: "Error: no placeholder delivery option." };
+    }
+    await medusa(`/store/carts/${input.cartId}/shipping-methods`, {
+      method: "POST",
+      body: JSON.stringify({ option_id: optionId }),
+    });
   }
-  await medusa(`/store/carts/${cartId}/shipping-methods`, {
-    method: "POST",
-    body: JSON.stringify({ option_id: optionId }),
-  });
   const collection = await medusa("/store/payment-collections", {
     method: "POST",
-    body: JSON.stringify({ cart_id: cartId }),
+    body: JSON.stringify({ cart_id: input.cartId }),
   });
   await medusa(`/store/payment-collections/${collection.payment_collection.id}/payment-sessions`, {
     method: "POST",
     body: JSON.stringify({ provider_id: "pp_system_default" }),
   });
-  const done = await medusa(`/store/carts/${cartId}/complete`, { method: "POST", body: "{}" });
+  const done = await medusa(`/store/carts/${input.cartId}/complete`, { method: "POST", body: "{}" });
   const order = done.order;
   return {
     ok: true as const,

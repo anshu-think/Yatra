@@ -21,7 +21,24 @@ npm run dev
 Storefront: http://localhost:8000
 Medusa: http://localhost:9000 (admin at /app)
 
-`npm run db:up` starts Postgres 16 with Docker. It needs a filled-in `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Without Docker, install PostgreSQL 16 yourself, create the database, and set `DATABASE_URL` in `apps/backend/.env`. `npm run backend:setup` then runs the Medusa migrations and the placeholder seed. Do not commit `.env`.
+`npm run db:up` starts PostgreSQL 16 (image `postgres:16.16-alpine`) with Docker. It needs a filled-in `.env` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`). Without Docker, install PostgreSQL 16 yourself, create the database, and set `DATABASE_URL` in `apps/backend/.env`. `npm run backend:setup` then runs the Medusa migrations and the placeholder seed. Do not commit `.env`.
+
+Development:
+
+```bash
+npm run dev
+```
+
+That starts the storefront on http://localhost:8000 and Medusa on http://localhost:9000.
+
+Production-style start, after the builds. Medusa’s admin UI is disabled when `NODE_ENV=production`, so `medusa start` does not need an admin build:
+
+```bash
+npm run build --prefix apps/storefront
+npm run build --prefix apps/backend
+npm run start --prefix apps/storefront
+npm run start --prefix apps/backend
+```
 
 ```bash
 npm run verify

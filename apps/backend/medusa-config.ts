@@ -8,6 +8,9 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd());
  * The insertion point is documented in docs/PAYMENTS.md.
  */
 module.exports = defineConfig({
+  admin: {
+    disable: process.env.NODE_ENV === "production",
+  },
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     http: {

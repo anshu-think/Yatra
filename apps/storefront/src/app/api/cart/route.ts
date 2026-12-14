@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { productBySlug } from "@/content/catalogue";
-import { addMedusaLine, readMedusaCart } from "@/lib/medusa-cart";
+import { addMedusaLine, cartCookieOptions, readMedusaCart } from "@/lib/medusa-cart";
 
 type Line = { sku: string; handle: string; title: string; variant: string; priceInr: number; quantity: number };
 
@@ -75,10 +75,6 @@ export async function POST(request: Request) {
     source: "local-placeholder",
     notice: medusa.notice,
   });
-  response.cookies.set(COOKIE, JSON.stringify(lines), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-  });
+  response.cookies.set(COOKIE, JSON.stringify(lines), cartCookieOptions());
   return response;
 }

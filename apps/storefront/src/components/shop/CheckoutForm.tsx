@@ -1,12 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Glass } from "@/components/glass/Glass";
+import { OrderSummary } from "@/components/shop/OrderSummary";
 import { INDIA_SUBDIVISIONS } from "@/lib/india";
 import { isEmail, isIndiaPhone, isPinCode } from "@/lib/validators";
 
+type Line = { priceInr: number; quantity: number };
+
 export function CheckoutForm() {
   const [error, setError] = useState("");
+  const [lines, setLines] = useState<Line[]>([]);
+
+  useEffect(() => {
+    fetch("/api/cart")
+      .then((response) => response.json())
+      .then((body: { lines?: Line[] }) => setLines(body.lines ?? []))
+      .catch(() => setLines([]));
+  }, []);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,7 +67,8 @@ export function CheckoutForm() {
   return (
     <form className="field" onSubmit={onSubmit}>
       <p>Test mode: no payment is taken.</p>
-      <p>PLACEHOLDER: tax handling to confirm. Delivery is the placeholder flat rate.</p>
+      <p>PLACEHOLDER: tax handling to confirm. No tax is added in this test run.</p>
+      {lines.length ? <OrderSummary lines={lines} /> : null}
       <label htmlFor="full-name">Full name</label>
       <input id="full-name" name="name" autoComplete="name" defaultValue="PLACEHOLDER Buyer" required />
       <label htmlFor="email">Email</label>

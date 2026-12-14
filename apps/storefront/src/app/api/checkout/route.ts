@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { isEmail, isIndiaPhone, isPinCode } from "@/lib/validators";
 import { isIndiaSubdivision } from "@/lib/india";
+import { MEDUSA_CART_COOKIE } from "@/lib/medusa-cart";
 import { placeTestOrder } from "@/lib/place-test-order";
 
 export async function POST(request: Request) {
@@ -20,8 +22,13 @@ export async function POST(request: Request) {
   if (!(body.line1 && body.city && body.name)) {
     return NextResponse.json({ error: "Error: name, address and city are required." }, { status: 400 });
   }
+  const cartId = (await cookies()).get(MEDUSA_CART_COOKIE)?.value;
+  if (!cartId) {
+    return NextResponse.json({ error: "Error: your cart is empty." }, { status: 400 });
+  }
   try {
     const result = await placeTestOrder({
+      cartId,
       email: body.email,
       phone: body.phone,
       line1: body.line1,

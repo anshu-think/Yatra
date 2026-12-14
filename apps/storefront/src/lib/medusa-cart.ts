@@ -1,6 +1,15 @@
 import { cookies } from "next/headers";
 
-const CART_COOKIE = "yatra_medusa_cart";
+export const MEDUSA_CART_COOKIE = "yatra_medusa_cart";
+
+export function cartCookieOptions() {
+  return {
+    httpOnly: true as const,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+  };
+}
 
 type CartView = {
   lines: {
@@ -41,7 +50,7 @@ async function storeFetch(path: string, init?: RequestInit) {
 
 export async function readMedusaCart(): Promise<CartView | null> {
   const jar = await cookies();
-  const cartId = jar.get(CART_COOKIE)?.value;
+  const cartId = jar.get(MEDUSA_CART_COOKIE)?.value;
   if (!cartId) return null;
   const body = await storeFetch(`/store/carts/${cartId}`);
   if (!body?.cart) return null;
@@ -64,7 +73,7 @@ export async function addMedusaLine(input: {
   }
   try {
     const jar = await cookies();
-    let cartId = jar.get(CART_COOKIE)?.value;
+    let cartId = jar.get(MEDUSA_CART_COOKIE)?.value;
     if (!cartId) {
       const region = await storeFetch("/store/regions");
       const regionId = region?.regions?.[0]?.id;
@@ -79,7 +88,7 @@ export async function addMedusaLine(input: {
       if (!cartId) {
         return { ok: false, notice: "PLACEHOLDER: the shop cannot be reached right now." };
       }
-      jar.set(CART_COOKIE, cartId, { httpOnly: true, sameSite: "lax", path: "/" });
+      jar.set(MEDUSA_CART_COOKIE, cartId, cartCookieOptions());
     }
     const products = await storeFetch(`/store/products?handle=${input.handle}`);
     const variant = products?.products?.[0]?.variants?.find(

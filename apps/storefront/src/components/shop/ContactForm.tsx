@@ -1,37 +1,27 @@
 "use client";
 
-import { useState } from "react";
 import { Glass } from "@/components/glass/Glass";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 export function ContactForm() {
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState("");
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const response = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        name: data.get("name"),
-        email: data.get("email"),
-        message: data.get("message"),
-        company: data.get("company"),
-      }),
-    });
-    if (!response.ok) {
-      setError("Error: check the form and try again.");
-      return;
-    }
-    setError("");
-    setDone(true);
+    if (String(data.get("company") ?? "")) return;
+    const name = String(data.get("name") ?? "");
+    const email = String(data.get("email") ?? "");
+    const message = String(data.get("message") ?? "");
+    const subject = encodeURIComponent("Yatra enquiry");
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   }
 
   return (
     <form onSubmit={onSubmit}>
-      <p>PLACEHOLDER: this form does not send anything.</p>
-      <p>PLACEHOLDER: contact@example.invalid</p>
+      <p>
+        Email us at {CONTACT_EMAIL} <span>(placeholder address)</span>
+      </p>
+      <p>This opens your email app with the form filled in. Nothing is sent from this site.</p>
       <label htmlFor="name">Name</label>
       <input id="name" name="name" maxLength={100} required />
       <label htmlFor="contact-email">Email</label>
@@ -39,11 +29,9 @@ export function ContactForm() {
       <label htmlFor="message">Message</label>
       <textarea id="message" name="message" maxLength={2000} required />
       <input name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      {error ? <p className="field-error">{error}</p> : null}
-      {done ? <p>PLACEHOLDER: nothing was sent.</p> : null}
       <Glass shape="pill">
         <button className="btn btn-primary" type="submit">
-          Send
+          Email us
         </button>
       </Glass>
     </form>
